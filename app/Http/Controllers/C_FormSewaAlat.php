@@ -10,7 +10,6 @@ use App\Models\RentTransaction;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Contracts\Encryption\DecryptException;
 
@@ -95,8 +94,8 @@ class C_FormSewaAlat extends Controller
             $hasOverlap = RentTransaction::query()
                 ->where('product_id', $product->id)
                 ->where('is_completed', 'no')
-                ->whereDate('rent_date', '<=', $returnDate)
-                ->whereDate('return_date', '>=', $rentDate)
+                ->where('rent_date', '<=', $returnDate)
+                ->where('return_date', '>=', $rentDate)
                 ->exists();
 
             if ($hasOverlap) {

@@ -11,6 +11,7 @@ use App\Models\RentTransaction;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Contracts\Encryption\DecryptException;
 
 class C_HalPenyewaanKT extends Controller
@@ -31,63 +32,96 @@ class C_HalPenyewaanKT extends Controller
 
     public function SelesaiPenyewaan(Request $request, $id)
     {
-        $rentTransactionId = $id;
-        $currentTime = Carbon::now();
-        $rentTransaction = RentTransaction::getDataRentTransactionbyId($rentTransactionId);
-
-        $request->validate([
-            'total_price' => 'required',
-        ]);
+        $request->validate(['total_price' => ['required', 'string']]);
 
         try {
-            $decryptedTotalPrice = Crypt::decrypt($request->total_price);
-        } catch (DecryptException $e) {
-            return back()->with('error', 'Terjadi kesalahan, silahkan coba kembali');
+            $totalPrice = Crypt::decrypt($request->input('total_price'));
+        } catch (DecryptException $exception) {
+            return back()->with('error', 'Terjadi kesalahan, silakan coba kembali.');
         }
 
-        $totalPrice = $decryptedTotalPrice;
-        $landArea = $request->input('land_area');
-        $actualReturnDate = $currentTime;
+        $lender = Lender::getDataLenderbyUserId(Auth::id());
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
-        RentTransaction::patchStatusRentTransactiontoYes($rentTransactionId);
+        DB::transaction(function () use ($id, $lender, $totalPrice) {
+            $rentTransaction = RentTransaction::query()
+                ->with('borrower')
+                ->whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $product = Product::getDataProductsbyRentTransaction($rentTransaction);
-        $productId = $product->id;
-        $utilization = $product->utilization + $landArea;
-        Product::patchStatusProductstoNo($productId, $utilization);
+            $product = Product::query()
+                ->where('lender_id', $lender->id)
+                ->lockForUpdate()
+                ->findOrFail($rentTransaction->product_id);
 
-        RentLog::postDataRentLog($rentTransactionId, $totalPrice, $actualReturnDate);
+            abort_unless($rentTransaction->is_completed === 'no', 409, 'Transaksi ini sudah tidak aktif.');
+            abort_unless($rentTransaction->borrower, 409, 'Data penyewa tidak ditemukan.');
+
+            $rentTransaction->update(['is_completed' => 'yes']);
+
+            $product->utilization = (float) $product->utilization + (float) $rentTransaction->borrower->land_area;
+            $product->is_rented = 'no';
+            $product->save();
+
+            RentLog::firstOrCreate(
+                ['rent_transaction_id' => $rentTransaction->id],
+                [
+                    'total_price' => $totalPrice,
+                    'actual_return_date' => now(),
+                ]
+            );
+        }, 3);
 
         return redirect('HalPenyewaanKT')->with('success', 'Penyewaan berhasil diselesaikan!');
     }
 
     public function BatalPenyewaan(Request $request, $id)
     {
-        $rentTransactionId = $id;
-        $currentTime = Carbon::now();
-        $rentTransaction = RentTransaction::getDataRentTransactionbyId($rentTransactionId);
-
-        $request->validate([
-            'total_price' => 'required',
-        ]);
+        $request->validate(['total_price' => ['required', 'string']]);
 
         try {
-            $decryptedTotalPrice = Crypt::decrypt($request->total_price);
-        } catch (DecryptException $e) {
-            return back()->with('error', 'Terjadi kesalahan, silahkan coba kembali');
+            $totalPrice = Crypt::decrypt($request->input('total_price'));
+        } catch (DecryptException $exception) {
+            return back()->with('error', 'Terjadi kesalahan, silakan coba kembali.');
         }
 
-        $totalPrice = $decryptedTotalPrice;
-        $actualReturnDate = $currentTime;
+        $lender = Lender::getDataLenderbyUserId(Auth::id());
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
-        RentTransaction::patchStatusRentTransactiontoCancelled($rentTransactionId);
+        DB::transaction(function () use ($id, $lender, $totalPrice) {
+            $rentTransaction = RentTransaction::query()
+                ->whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $product = Product::getDataProductsbyRentTransaction($rentTransaction);
-        $productId = $product->id;
-        $utilization = $product->utilization + 0;
-        Product::patchStatusProductstoNo($productId, $utilization);
+            $product = Product::query()
+                ->where('lender_id', $lender->id)
+                ->lockForUpdate()
+                ->findOrFail($rentTransaction->product_id);
 
-        RentLog::postDataRentLog($rentTransactionId, $totalPrice, $actualReturnDate);
+            abort_unless($rentTransaction->is_completed === 'no', 409, 'Transaksi ini sudah tidak aktif.');
+
+            $rentTransaction->update(['is_completed' => 'cancelled']);
+
+            $isCurrentlyRented = RentTransaction::query()
+                ->where('product_id', $product->id)
+                ->where('is_completed', 'no')
+                ->whereDate('rent_date', '<=', now()->toDateString())
+                ->whereDate('return_date', '>=', now()->toDateString())
+                ->exists();
+
+            $product->is_rented = $isCurrentlyRented ? 'yes' : 'no';
+            $product->save();
+
+            RentLog::firstOrCreate(
+                ['rent_transaction_id' => $rentTransaction->id],
+                [
+                    'total_price' => $totalPrice,
+                    'actual_return_date' => now(),
+                ]
+            );
+        }, 3);
 
         return redirect('HalPenyewaanKT')->with('success', 'Penyewaan berhasil dibatalkan!');
     }

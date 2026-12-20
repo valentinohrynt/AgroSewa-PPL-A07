@@ -35,23 +35,34 @@ class AuthController extends Controller
             'password' => ['required'],
         ]); //mengecek username dan password yang diinputkan oleh user (yang ini cek null / tidak null, karena kriteria nya 'required')
 
-        if (Auth::attempt($credentials)) { // ini untuk cek kredensial login sesuai tidak dengan yang di database
-            if (Auth::user()->status == 'inactive') { // perkondisian jika status user inactive
-                return redirect('blocked'); // maka redirect ke route bernama blocked
-            } else { // jika status user active
-                if (Auth::user()->role_id == 1) { // cek role_id, jika role_id nya 1 (SuperAdmin)
-                    return redirect('DashboardSA'); // redirect ke route DashboardSA
-                }
-                if (Auth::user()->role_id == 2) { // cek role_id, jika role_id nya 2 (Pemerintah)
-                    return redirect('DashboardPemerintah'); // redirect ke route DashboardPemerintah
-                }
-                if (Auth::user()->role_id == 3) { // cek role_id, jika role_id nya 3 (Petani)
-                    return redirect('HomepagePetani'); // redirect ke route HomepagePetani
-                }
-                if (Auth::user()->role_id == 4) { // cek role_id, jika role_id nya 4 (Kelompok Tani)
-                    return redirect('HomepageKT'); // redirect ke route HomepageKT
-                }
+        if (Auth::attempt($credentials)) {
+            $user = Auth::user();
+
+            if ($user->status === 'inactive') {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login')->with('error', 'Akun anda sedang di nonaktifkan, silahkan hubungi admin');
             }
+
+            $request->session()->regenerate();
+
+            $dashboard = match ((int) $user->role_id) {
+                1 => 'DashboardSA',
+                2 => 'DashboardPemerintah',
+                3 => 'HomepagePetani',
+                4 => 'HomepageKT',
+                default => null,
+            };
+
+            if ($dashboard !== null) {
+                return redirect($dashboard);
+            }
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
         }
         Session::flash('status', 'failed'); // jika kredensial login tidak sesuai
         Session::flash('message', 'Username atau Password salah, silahkan ulangi kembali'); // set kirim atau show messagenya
@@ -114,16 +125,14 @@ class AuthController extends Controller
             'village_id' => 'required',
         ], $messages);
 
-        $request->password = Hash::make($request->password); //enkripsi password
-        $user = User::create( //membuat user dengan inputan user berupa array/list berisi username, password, dan email
-            [
-                'username' => $validated['username'], 
+        DB::transaction(function () use ($validated) {
+            $user = User::create([
+                'username' => $validated['username'],
                 'password' => $validated['password'],
                 'email' => $validated['email'],
-            ]
-        );
-        Borrower::create( // membuat data petani baru dengan inputan user berupa array/list berisi name, phone, nik, street, land_area, village_id, user_id, dan lender_id
-            [
+            ]);
+
+            Borrower::create([
                 'name' => $validated['name'],
                 'phone' => $validated['phone'],
                 'nik' => $validated['nik'],
@@ -132,8 +141,8 @@ class AuthController extends Controller
                 'village_id' => $validated['village_id'],
                 'user_id' => $user->id,
                 'lender_id' => $validated['lender_id'],
-            ]
-        );
+            ]);
+        });
         Session::flash('status', 'success'); // menampilkan pesan success
         Session::flash('message', 'Registrasi berhasil, silahkan login.'); // set pesan ketika sukses register
         return redirect('login'); // kembali ke halaman login

@@ -107,8 +107,8 @@ class C_HalPenyewaanKT extends Controller
             $isCurrentlyRented = RentTransaction::query()
                 ->where('product_id', $product->id)
                 ->where('is_completed', 'no')
-                ->whereDate('rent_date', '<=', now()->toDateString())
-                ->whereDate('return_date', '>=', now()->toDateString())
+                ->where('rent_date', '<=', now()->toDateString())
+                ->where('return_date', '>=', now()->toDateString())
                 ->exists();
 
             $product->is_rented = $isCurrentlyRented ? 'yes' : 'no';

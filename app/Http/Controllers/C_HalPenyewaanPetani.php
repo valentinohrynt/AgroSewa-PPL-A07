@@ -68,10 +68,15 @@ class C_HalPenyewaanPetani extends Controller
 
             $rentTransaction->update(['is_completed' => 'cancelled']);
 
-            if ($product->is_rented === 'yes') {
-                $product->is_rented = 'no';
-                $product->save();
-            }
+            $isCurrentlyRented = RentTransaction::query()
+                ->where('product_id', $product->id)
+                ->where('is_completed', 'no')
+                ->whereDate('rent_date', '<=', now()->toDateString())
+                ->whereDate('return_date', '>=', now()->toDateString())
+                ->exists();
+
+            $product->is_rented = $isCurrentlyRented ? 'yes' : 'no';
+            $product->save();
 
             RentLog::firstOrCreate(
                 ['rent_transaction_id' => $rentTransaction->id],

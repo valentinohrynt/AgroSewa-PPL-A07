@@ -72,11 +72,9 @@ class Borrower extends Model
         return $this->belongsTo(Village::class);
     }
 
-    public function hasOngoingTransaction()
+    public function hasOngoingTransaction(): bool
     {
-        return RentTransaction::whereHas('borrower', function ($query) {
-            $query->where('borrower_id', $this->id);
-        })
+        return $this->rentTransactions()
             ->where('is_completed', 'no')
             ->exists();
     }

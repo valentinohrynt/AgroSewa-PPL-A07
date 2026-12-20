@@ -225,7 +225,7 @@ Route::middleware('auth')->group(function () {
         // POKTAN / LENDER END
     });
 
-    Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/blocked', [AuthController::class, 'blocked'])->name('blocked');
 });
 

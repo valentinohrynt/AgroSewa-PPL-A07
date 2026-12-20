@@ -61,9 +61,8 @@ Route::middleware('only_guest')->group(function () {
     Route::get('login', [AuthController::class, 'login'])->name('login');
     Route::post('login', [AuthController::class, 'authenticating']);
 
-    Route::get('register', [AuthController::class, 'register'])->name('register');
-    Route::post('register', [AuthController::class, 'registerProcess']);
     Route::get('register', [AuthController::class, 'showDistrictsandVillages'])->name('register');
+    Route::post('register', [AuthController::class, 'registerProcess']);
 
     Route::get('forgot-password', [AuthController::class, 'forgotPassword'])->name('password.request');
     Route::post('forgot-password', [AuthController::class, 'forgotPasswordProcess'])->name('password.email');

@@ -64,15 +64,15 @@ class C_HalPenyewaanPetani extends Controller
                 abort(422, 'Pembatalan hanya dapat dilakukan paling lambat satu hari sebelum tanggal mulai penyewaan.');
             }
 
-            $product = Product::query()->lockForUpdate()->findOrFail($rentTransaction->product_id);
+            $product = Product::query()->where('lender_id', $borrower->lender_id)->lockForUpdate()->findOrFail($rentTransaction->product_id);
 
             $rentTransaction->update(['is_completed' => 'cancelled']);
 
             $isCurrentlyRented = RentTransaction::query()
                 ->where('product_id', $product->id)
                 ->where('is_completed', 'no')
-                ->whereDate('rent_date', '<=', now()->toDateString())
-                ->whereDate('return_date', '>=', now()->toDateString())
+                ->where('rent_date', '<=', now()->toDateString())
+                ->where('return_date', '>=', now()->toDateString())
                 ->exists();
 
             $product->is_rented = $isCurrentlyRented ? 'yes' : 'no';

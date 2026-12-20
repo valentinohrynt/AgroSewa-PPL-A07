@@ -13,6 +13,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Contracts\Encryption\DecryptException;
 
 class C_HalPenyewaanPetani extends Controller
@@ -35,36 +36,52 @@ class C_HalPenyewaanPetani extends Controller
 
     public function BatalPenyewaanPetani(Request $request, $id)
     {
-        $rentTransaction = RentTransaction::getDataRentTransactionbyId($id);
+        $borrower = Borrower::getDataBorrowerbyUserId(Auth::id());
 
-        $rentDate = Carbon::parse($rentTransaction->rent_date);
-        $currentTime = Carbon::now();
-        $differenceInDays = $currentTime->diffInDays($rentDate, false);
-        if ($differenceInDays <= 0.000011574) {
-            return back()->with('error', 'Mohon maaf, Anda hanya dapat membatalkan penyewaan paling lambat satu hari sebelum hari awal peminjaman');
-        }
+        abort_unless($borrower, 403, 'Profil petani tidak ditemukan.');
 
         $request->validate([
-            'total_price' => 'required',
+            'total_price' => ['required', 'string'],
         ]);
-        
+
         try {
-            $decryptedTotalPrice = Crypt::decrypt($request->total_price);
-        } catch (DecryptException $e) {
-            return back()->with('error', 'Terjadi kesalahan, silahkan coba kembali');
+            $totalPrice = Crypt::decrypt($request->input('total_price'));
+        } catch (DecryptException $exception) {
+            return back()->with('error', 'Terjadi kesalahan, silakan coba kembali.');
         }
 
-        $totalPrice = $decryptedTotalPrice;
-        $actualReturnDate = $currentTime;
+        DB::transaction(function () use ($id, $borrower, $totalPrice) {
+            $rentTransaction = RentTransaction::query()
+                ->where('borrower_id', $borrower->id)
+                ->whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        RentTransaction::patchStatusRentTransactiontoCancelled($id);
+            abort_unless($rentTransaction->is_completed === 'no', 409, 'Transaksi ini sudah tidak aktif.');
 
-        $product = Product::getDataProductsbyRentTransaction($rentTransaction);
-        $productId = $product->id;
-        $utilization = $product->utilization + 0;
-        Product::patchStatusProductstoNo($productId, $utilization);
+            $rentDate = Carbon::parse($rentTransaction->rent_date);
+            if (now()->greaterThanOrEqualTo($rentDate->copy()->startOfDay()->subDay())) {
+                abort(422, 'Pembatalan hanya dapat dilakukan paling lambat satu hari sebelum tanggal mulai penyewaan.');
+            }
 
-        RentLog::postDataRentLog($id, $totalPrice, $actualReturnDate);
+            $product = Product::query()->lockForUpdate()->findOrFail($rentTransaction->product_id);
+
+            $rentTransaction->update(['is_completed' => 'cancelled']);
+
+            if ($product->is_rented === 'yes') {
+                $product->is_rented = 'no';
+                $product->save();
+            }
+
+            RentLog::firstOrCreate(
+                ['rent_transaction_id' => $rentTransaction->id],
+                [
+                    'total_price' => $totalPrice,
+                    'actual_return_date' => now(),
+                ]
+            );
+        }, 3);
+
         return back()->with('success', 'Penyewaan berhasil dibatalkan!');
     }
 

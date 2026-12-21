@@ -196,29 +196,6 @@
     @section('script')
     <script>
         $(document).ready(function() {
-            function filterRows(searchText) {
-                $('.table tbody tr').each(function() {
-                    var lenderName = $(this).find('td:eq(3)').text().toLowerCase();
-                    var productCategory = $(this).find('td:eq(4)').text().toLowerCase();
-                    if (searchText === '' || lenderName.includes(searchText) || productCategory.includes(searchText)) {
-                        $(this).show();
-                    } else {
-                        $(this).hide();
-                    }
-                });
-            }
-            $('#searchBtn').on('click', function() {
-                var searchText = $('#searchInput').val().toLowerCase();
-                filterRows(searchText);
-            });
-            $('#searchInput').on('input', function() {
-                var searchText = $(this).val().toLowerCase();
-                if (searchText === '') {
-                    $('.table tbody tr').show();
-                }
-            });
-        });
-        $(document).ready(function() {
             function checkEquipmentRequest() {
                 $.ajax({
                     url: '{{ route('checkEquipmentRequest()') }}'

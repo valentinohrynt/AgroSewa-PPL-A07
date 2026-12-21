@@ -19,7 +19,7 @@ class C_FormTambahDataAlat extends Controller
         $lender = Lender::getDataLenderbyUserId(Auth::id());
         abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
-        $validated = $request->validate([
+        $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:255'],
             'product_description' => ['nullable', 'string', 'max:255'],
             'price' => ['required', 'integer', 'min:1', 'max:2147483647'],
@@ -34,6 +34,15 @@ class C_FormTambahDataAlat extends Controller
             'product_img.mimes' => 'Format gambar yang didukung adalah JPEG, PNG, atau JPG.',
             'product_img.max' => 'Ukuran maksimal gambar alat adalah 2MB.',
         ]);
+
+        if ($validator->fails()) {
+            return back()
+                ->withErrors($validator)
+                ->withInput()
+                ->with('addItemErrors', true);
+        }
+
+        $validated = $validator->validated();
 
         $product = null;
         $imageName = null;

@@ -2,19 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\Borrower;
-use Illuminate\Http\Request;
 use App\Support\EncryptedRouteId;
 
 class C_HalDataAkunPenggunaSA_Petani extends Controller
 {
-    public function setHalDataAkunPenggunaSA_Petani(Request $request, $borrower_id) // Fungsi ini untuk menampilkan data borrower / petani
+    public function setHalDataAkunPenggunaSA_Petani($borrower_id)
     {
-        $borrowerId = EncryptedRouteId::resolve((string) $borrower_id); // decrypt id borrower
-        $borrower = Borrower::getDataBorrowerbyId($borrowerId); // mengambil data borrower berdasarkan id
-        $userId = $borrower->user_id; // mengambil id user 
-        $user = User::getDataUserbyId($userId); // mengambil data user berdasarkan id
-        return view('superadmin.V_HalDataAkunPenggunaSA_Petani', compact('borrower', 'user')); // menampilkan halaman data akun petani dengan bersamaan data borrower dan user
+        $borrowerId = EncryptedRouteId::resolve((string) $borrower_id);
+
+        $borrower = Borrower::query()
+            ->with(['user', 'lender', 'village.district'])
+            ->findOrFail($borrowerId);
+
+        abort_unless($borrower->user, 404, 'Akun petani tidak ditemukan.');
+
+        $user = $borrower->user;
+
+        return view(
+            'superadmin.V_HalDataAkunPenggunaSA_Petani',
+            compact('borrower', 'user')
+        );
     }
 }

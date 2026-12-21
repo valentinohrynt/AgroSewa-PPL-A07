@@ -119,7 +119,9 @@ Route::middleware('auth')->group(function () {
 
         Route::get('HalRiwayatSA', [C_HalRiwayatSA::class, 'setHalRiwayatSA']);
         Route::post('HalRiwayatSA/HalRiwayatPenyewaanSA', [C_HalRiwayatPenyewaanSA::class, 'setHalRiwayatPenyewaanSA'])->name('HalRiwayatPenyewaanSA()');
+        Route::get('HalRiwayatSA/HalRiwayatPenyewaanSA', [C_HalRiwayatPenyewaanSA::class, 'setHalRiwayatPenyewaanSA']);
         Route::post('HalRiwayatSA/HalRiwayatPenyewaanSA/HalRiwayatPengajuanBantuanSA', [C_HalRiwayatPengajuanBantuanSA::class, 'setHalRiwayatPengajuanBantuanSA'])->name('HalRiwayatPengajuanBantuanSA()');
+        Route::get('HalRiwayatSA/HalRiwayatPenyewaanSA/HalRiwayatPengajuanBantuanSA', [C_HalRiwayatPengajuanBantuanSA::class, 'setHalRiwayatPengajuanBantuanSA']);
 
         Route::get('HalProfilSA', [C_HalProfilSA::class, 'setHalProfilSA']);
         Route::get('loading/HalProfilSA/FormEditProfilSA', [C_HalProfilSA::class, 'FormEditProfilSA'])->name('EditProfilSA()');
@@ -167,7 +169,9 @@ Route::middleware('auth')->group(function () {
 
         Route::get('HalRiwayatPemerintah', [C_HalRiwayatPemerintah::class, 'setHalRiwayatPemerintah']);
         Route::post('HalRiwayatPemerintah/HalRiwayatPenyewaanPemerintah', [C_HalRiwayatPenyewaanPemerintah::class, 'setHalRiwayatPenyewaanPemerintah'])->name('HalRiwayatPenyewaanPemerintah()');
+        Route::get('HalRiwayatPemerintah/HalRiwayatPenyewaanPemerintah', [C_HalRiwayatPenyewaanPemerintah::class, 'setHalRiwayatPenyewaanPemerintah']);
         Route::post('HalRiwayatPemerintah/HalRiwayatPenyewaanPemerintah/HalRiwayatPengajuanBantuanPemerintah', [C_HalRiwayatPengajuanBantuanPemerintah::class, 'setHalRiwayatPengajuanBantuanPemerintah'])->name('HalRiwayatPengajuanBantuanPemerintah()');
+        Route::get('HalRiwayatPemerintah/HalRiwayatPenyewaanPemerintah/HalRiwayatPengajuanBantuanPemerintah', [C_HalRiwayatPengajuanBantuanPemerintah::class, 'setHalRiwayatPengajuanBantuanPemerintah']);
 
         Route::get('HalProfilPemerintah', [C_HalProfilPemerintah::class, 'setHalProfilPemerintah']);
         Route::get('loading/HalProfilPemerintah/FormEditProfilPemerintah', [C_HalProfilPemerintah::class, 'FormEditProfilPemerintah'])->name('EditProfilPemerintah()');

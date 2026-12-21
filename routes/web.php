@@ -115,6 +115,7 @@ Route::middleware('auth')->group(function () {
         Route::post('HalPenyewaanSA/HalDataPenyewaanSA', [C_HalDataPenyewaanSA::class, 'setHalDataPenyewaanSA'])->name('HalDataPenyewaanSA');
         Route::get('HalPenyewaanSA/HalDataPenyewaanSA', [C_HalDataPenyewaanSA::class, 'setHalDataPenyewaanSA']);
         Route::post('HalPenyewaanSA/HalDataPenyewaanSA/HalDataAlatSA', [C_HalDataAlatSA::class, 'setHalDataAlatSA'])->name('HalDataAlatSA');
+        Route::get('HalPenyewaanSA/HalDataPenyewaanSA/HalDataAlatSA', [C_HalDataAlatSA::class, 'setHalDataAlatSA']);
 
         Route::get('HalRiwayatSA', [C_HalRiwayatSA::class, 'setHalRiwayatSA']);
         Route::post('HalRiwayatSA/HalRiwayatPenyewaanSA', [C_HalRiwayatPenyewaanSA::class, 'setHalRiwayatPenyewaanSA'])->name('HalRiwayatPenyewaanSA()');

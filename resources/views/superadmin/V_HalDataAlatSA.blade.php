@@ -89,12 +89,13 @@
 <div class="order">
     <div class="head">
         <h3>Data Alat {{$lender->name}}</h3>
-        <div class="form-input">
-            <input type="text" id="searchInput" placeholder="Pencarian" />
-            <button type="button" id="searchBtn" class="search-btn">
+        <form method="GET" action="{{ url()->current() }}" class="form-input" role="search">
+            <input type="hidden" name="lender_id" value="{{ $lender->id }}">
+            <input type="search" id="searchInput" name="search" value="{{ $search }}" placeholder="Cari nama atau kode alat" aria-label="Cari alat">
+            <button type="submit" id="searchBtn" class="search-btn" aria-label="Cari">
                 <i class="fas fa-search search-icon"></i>
             </button>
-        </div>
+        </form>
     </div>
     <table class="table">
         <thead>
@@ -108,7 +109,7 @@
             @if ($products->isNotEmpty())
             @foreach ($products as $item)
             <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $products->firstItem() + $loop->index }}</td>
                 <td>{{ $item->product_code }}</td>
                 <td>{{ $item->name }}</td>
             </tr>
@@ -148,6 +149,11 @@
             @endif
         </tbody>
     </table>
+    @if ($products->hasPages())
+    <div class="d-flex justify-content-center mt-3">
+        {{ $products->onEachSide(1)->links() }}
+    </div>
+    @endif
 </div>
 @endsection
 

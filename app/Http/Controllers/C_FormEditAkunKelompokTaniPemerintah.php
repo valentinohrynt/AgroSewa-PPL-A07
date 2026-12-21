@@ -19,7 +19,7 @@ class C_FormEditAkunKelompokTaniPemerintah extends Controller
 {
     public function setFormEditAkunKelompokTaniPemerintah($lender_id) // set form edit akun kelompok tani pemerintah
     {
-        $lenderId = Crypt::decrypt($lender_id); // decrypt id lender yang dikirim dari controller C_HalAkunKelompokTaniPemerintah, tepatnya pada method EditAkunKelompokTaniPemerintah($lender_id)
+        $lenderId = EncryptedRouteId::resolve((string) $lender_id); // decrypt id lender yang dikirim dari controller C_HalAkunKelompokTaniPemerintah, tepatnya pada method EditAkunKelompokTaniPemerintah($lender_id)
         $lender = Lender::getDataLenderbyId($lenderId);  // mendapatkan data lender berdasarkan id
         $lender_userId = $lender->user_id; // mendapatkan id user yang terhubung dengan id lender
         $user = User::getDataUserbyId($lender_userId); // mendapatkan data user berdasarkan id

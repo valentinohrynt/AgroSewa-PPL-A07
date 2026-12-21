@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Http\\Requests;
+namespace App\Http\Requests;
 
-use App\\Models\\Lender;
-use App\\Support\\EncryptedRouteId;
-use Illuminate\\Foundation\\Http\\FormRequest;
-use Illuminate\\Validation\\Rule;
+use App\Models\Lender;
+use App\Support\EncryptedRouteId;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateLenderAccountByGovernmentRequest extends FormRequest
 {
@@ -23,7 +23,7 @@ class UpdateLenderAccountByGovernmentRequest extends FormRequest
         return [
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($lender->user_id)],
             'username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($lender->user_id)],
-            'phone' => ['required', 'regex:/^(\\+62|0)\\d{9,12}$/'],
+            'phone' => ['required', 'regex:/^(\+62|0)\d{9,12}$/'],
             'street' => ['required', 'string', 'max:255'],
             'village_id' => ['required', 'integer', 'exists:villages,id'],
             'password' => ['nullable', 'string', 'min:8'],

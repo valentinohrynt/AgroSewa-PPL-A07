@@ -256,9 +256,7 @@
 <script>
     $(document).ready(function() {
         @if(session('editTransactionId'))
-        var transactionId = {
-            !!json_encode(session('editTransactionId')) !!
-        };
+        var transactionId = @json(session('editTransactionId'));
         $('#editModal' + transactionId).modal('show');
         @endif
     });

@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Http\\Requests;
+namespace App\Http\Requests;
 
-use App\\Models\\Lender;
-use Illuminate\\Foundation\\Http\\FormRequest;
-use Illuminate\\Validation\\Rule;
+use App\Models\Lender;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateLenderProfileRequest extends FormRequest
 {
@@ -23,7 +23,7 @@ class UpdateLenderProfileRequest extends FormRequest
         return [
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
             'username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($userId)],
-            'phone' => ['required', 'regex:/^(\\+62|0)\\d{9,12}$/'],
+            'phone' => ['required', 'regex:/^(\+62|0)\d{9,12}$/'],
             'nik' => ['required', 'digits_between:8,20', Rule::unique('lenders', 'nik')->ignore($lender->id)],
             'street' => ['required', 'string', 'max:255'],
             'village_id' => ['required', 'integer', 'exists:villages,id'],

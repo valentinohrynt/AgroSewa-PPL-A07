@@ -12,7 +12,7 @@ class C_HalDataAkunKelompokTaniPemerintah extends Controller
 {
     public function setHalDataAkunKelompokTaniPemerintah(Request $request, $lender_id) // fungsi untuk set halaman data akun kelompok tani pemerintah
     {
-        $lenderId = Crypt::decrypt($lender_id); // decrypt id lender 
+        $lenderId = EncryptedRouteId::resolve((string) $lender_id); // decrypt id lender 
         $lender = Lender::getDataLenderbyId($lenderId); // mengambil data lender berdasarkan id
         $userId = $lender->user_id; // mengambil id user
         $user = User::getDataUserbyId($userId); // mengambil data user berdasarkan id

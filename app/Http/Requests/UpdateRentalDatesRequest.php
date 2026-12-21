@@ -12,6 +12,17 @@ class UpdateRentalDatesRequest extends FormRequest
         return $this->user() !== null && (int) $this->user()->role_id === 4;
     }
 
+    protected function failedValidation(Validator $validator): void
+    {
+        throw new HttpResponseException(
+            redirect()->back()
+                ->withErrors($validator)
+                ->withInput()
+                ->with('editTransactionErrors', true)
+                ->with('editTransactionId', $this->route('id'))
+        );
+    }
+
     public function rules(): array
     {
         return [

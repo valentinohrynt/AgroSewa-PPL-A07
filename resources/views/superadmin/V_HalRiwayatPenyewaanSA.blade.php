@@ -111,15 +111,7 @@
                 <td>{{ \Carbon\Carbon::parse($item->actual_return_date)->translatedFormat('j F Y') }}</td>
                 <td>{{ $item->rentTransaction->product->name }}</td>
                 <td>{{ $item->rentTransaction->borrower->name }}</td>
-                <td> @php
-                    $returnDate = Carbon\Carbon::parse($item->rentTransaction->return_date);
-                    $rentDate = Carbon\Carbon::parse($item->rentTransaction->rent_date);
-                    $price = floatval($item->rentTransaction->product->price);
-                    $daysDifference = ($rentDate->diffInDays($returnDate))+1;
-                    $total = $price * $daysDifference;
-                    @endphp
-                    {{ $total }}
-                </td>
+                <td>Rp{{ number_format((int) $item->total_price, 0, ',', '.') }}</td>
             </tr>
             @endforeach
             @endif

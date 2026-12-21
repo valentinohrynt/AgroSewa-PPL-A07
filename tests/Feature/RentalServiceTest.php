@@ -211,6 +211,43 @@ class RentalServiceTest extends TestCase
         ]);
     }
 
+    public function test_rental_history_queries_are_paginated_and_eager_loaded(): void
+    {
+        for ($index = 0; $index < 26; $index++) {
+            $transaction = RentTransaction::create([
+                'borrower_id' => $this->borrower->id,
+                'product_id' => $this->product->id,
+                'rent_date' => '2026-12-21',
+                'return_date' => '2026-12-21',
+                'daily_price' => 25000,
+                'is_completed' => 'yes',
+            ]);
+
+            RentLog::create([
+                'rent_transaction_id' => $transaction->id,
+                'total_price' => 25000,
+                'actual_return_date' => '2026-12-21',
+            ]);
+        }
+
+        $borrowerHistory = RentLog::getDataRentLogbyBorrowerId($this->borrower->id);
+        $lenderHistory = RentLog::getDataRentLogbyLenderId($this->lender->id);
+
+        self::assertCount(25, $borrowerHistory);
+        self::assertSame(26, $borrowerHistory->total());
+        self::assertCount(25, $lenderHistory);
+        self::assertSame(26, $lenderHistory->total());
+
+        $borrowerLog = $borrowerHistory->getCollection()->first();
+        self::assertTrue($borrowerLog->relationLoaded('rentTransaction'));
+        self::assertTrue($borrowerLog->rentTransaction->relationLoaded('product'));
+
+        $lenderLog = $lenderHistory->getCollection()->first();
+        self::assertTrue($lenderLog->relationLoaded('rentTransaction'));
+        self::assertTrue($lenderLog->rentTransaction->relationLoaded('product'));
+        self::assertTrue($lenderLog->rentTransaction->relationLoaded('borrower'));
+    }
+
     public function test_borrower_cancellation_creates_audit_log_and_releases_availability(): void
     {
         $transaction = RentTransaction::create([

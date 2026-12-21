@@ -15,6 +15,7 @@ class C_HalDataAlatKT extends Controller
         $user = Auth::user(); //mengambil data user yang sedang login
         $userId = $user->id; //mengambil id user yang sedang login
         $lender = Lender::getDataLenderbyUserId($userId); //mengambil data lender berdasarkan id user yang sedang login
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
         $lenderId = $lender->id; //mengambil id lender yang sedang login
         $products = Product::getDataProductsbyLenderId($lenderId); //mengambil data products berdasarkan id lender yang sedang login
 

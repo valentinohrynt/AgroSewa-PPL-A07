@@ -13,7 +13,7 @@ class C_HalDataAkunPenggunaSA_KT extends Controller
 {
     public function setHalDataAkunPenggunaSA_KT(Request $request, $lender_id) // fungsi untuk set Halaman data akun penggguna kelompok tani oleh superadmin
     {
-        $lenderId = Crypt::decrypt($lender_id); // decrypt id kelompok tani
+        $lenderId = EncryptedRouteId::resolve((string) $lender_id); // decrypt id kelompok tani
         $lender = Lender::getDataLenderbyId($lenderId); // mengambil data kelompok tani berdasarkan id
         $userId = $lender->user_id; // mengambil id user dari data kelompok tani yang bersangkutan
         $user = User::getDataUserbyId($userId); // mengambil data user berdasarkan id

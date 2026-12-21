@@ -6,7 +6,7 @@ This repository is prepared for a **non-commercial demo or academic deployment**
 
 ## Current build-system workaround
 
-The root `Anybuild` file uses the supported `mise:github:adwinying/php` backend for build-time PHP. The auto-detected PHP provider in the deployment log still generated the removed `ubi:adwinying/php` backend. The custom file avoids that mapping while keeping PHP 8.3.29 and the Wasmer PHPix runtime.
+The root `Anybuild` file uses the supported `mise:github:adwinying/php` backend for build-time PHP. The auto-detected PHP provider in the deployment log still generated the removed `ubi:adwinying/php` backend. The custom file avoids that mapping while keeping PHP 8.4.29 and the Wasmer PHPix runtime.
 
 The file uses the standard Laravel provider for runtime serving and overrides the post-deployment migration to include `--force`.
 
@@ -22,7 +22,7 @@ The root `app.yaml` provisions the following resources on the first Wasmer deplo
 
 The `owner` field is currently set to `valentinohrynt`. Confirm that this is the namespace shown in your Wasmer account before deploying.
 
-The build must complete both Composer and Vite steps. Check that `public/build/manifest.json` is present in the build artifact.
+Composer platform checks are enforced (the build no longer ignores missing PHP or extension requirements). The project also explicitly allows the pinned `esbuild@0.21.5` install script needed by Vite. The build must complete both Composer and Vite steps. Check that `public/build/manifest.json` is present in the build artifact.
 
 ## Required Wasmer secrets
 

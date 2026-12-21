@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8" />
@@ -15,6 +15,7 @@
     <link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
     <link rel="stylesheet" href="{{asset('/assets/css/dashboard-style.css')}}" />
 
+    <link rel="stylesheet" href="{{ asset('/assets/css/optimization.css') }}">
 </head>
 
 <body>
@@ -31,7 +32,6 @@
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title" id="logoutModalLabel">Konfirmasi Logout</h5>
-                            </button>
                         </div>
                         <div class="modal-body">
                             Apakah anda yakin ingin logout?

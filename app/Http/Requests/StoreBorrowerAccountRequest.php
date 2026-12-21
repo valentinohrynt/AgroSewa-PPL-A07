@@ -20,7 +20,7 @@ class StoreBorrowerAccountRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'regex:/^(\+62|0)\d{9,12}$/'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
-            'nik' => ['required', 'string', 'max:255', Rule::unique('borrowers', 'nik')],
+            'nik' => ['required', 'digits_between:8,20', Rule::unique('borrowers', 'nik')],
             'street' => ['required', 'string', 'max:255'],
             'land_area' => ['required', 'numeric', 'min:0.00001', 'max:999.99999'],
             'lender_id' => ['required', 'integer', 'exists:lenders,id'],

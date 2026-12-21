@@ -56,14 +56,21 @@ class Lender extends Model
         
     }
 
-    public static function putDataLender($id, $nik, $phone, $street)
+    public static function putDataLender($id, $nik, $phone, $street, $village_id = null)
     {
-        $lender = static::find($id);
-        $lender->update([
+        $lender = static::findOrFail($id);
+
+        $data = [
             'nik' => $nik,
             'phone' => $phone,
             'street' => $street,
-        ]);
+        ];
+
+        if ($village_id !== null) {
+            $data['village_id'] = $village_id;
+        }
+
+        $lender->update($data);
     }
     public static function postDataLender($name, $nik, $phone, $street, $village_id, $user_id)
     {

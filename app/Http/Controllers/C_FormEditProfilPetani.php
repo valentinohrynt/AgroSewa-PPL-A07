@@ -48,7 +48,7 @@ class C_FormEditProfilPetani extends Controller
             'email' => ['required', 'email', Rule::unique('users')->ignore($userId),], // validasi email, dimana email harus diisi, valid berbentuk email (contoh: 4hW9m@example.com), dan unique (email harus unik) namun boleh sama dengan email yang dipakai sebelumnya
             'phone' => ['required', 'regex:/^(\+62|0)\d{9,12}$/'], // validasi nomor hp, dimana nomor hp harus diisi, dan valid berbentuk nomor hp
             'street' => 'required', // validasi alamat
-            'village_id' => 'required', // validasi desa
+            'village_id' => 'required|exists:villages,id', // validasi desa
             'oldPassword' => 'required', // validasi kata sandi lama
             'username' => ['required', Rule::unique('users')->ignore($userId)], // validasi username, dimana username harus diisi, unique (username harus unik) namun boleh sama dengan username yang dipakai sebelumnya
             'newPassword' => $request->filled('newPassword') ? 'min:8' : '' // validasi kata sandi baru

@@ -19,6 +19,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::policy(Product::class, ProductPolicy::class);
+        Gate::policy(RentTransaction::class, RentTransactionPolicy::class);
+        Gate::policy(EquipmentRequest::class, EquipmentRequestPolicy::class);
     }
 }

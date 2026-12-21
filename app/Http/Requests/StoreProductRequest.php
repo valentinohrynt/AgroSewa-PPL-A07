@@ -21,6 +21,16 @@ class StoreProductRequest extends FormRequest
         ];
     }
 
+    protected function failedValidation(Validator $validator): void
+    {
+        throw new HttpResponseException(
+            redirect()->back()
+                ->withErrors($validator)
+                ->withInput()
+                ->with('addItemErrors', true)
+        );
+    }
+
     public function messages(): array
     {
         return [

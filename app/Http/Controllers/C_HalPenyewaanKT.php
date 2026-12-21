@@ -2,17 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
 use App\Models\Lender;
 use App\Models\Product;
 use App\Models\RentLog;
 use Illuminate\Http\Request;
 use App\Models\RentTransaction;
+use App\Support\RentalPricing;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Contracts\Encryption\DecryptException;
 
 class C_HalPenyewaanKT extends Controller
 {
@@ -81,18 +79,10 @@ class C_HalPenyewaanKT extends Controller
 
     public function BatalPenyewaan(Request $request, $id)
     {
-        $request->validate(['total_price' => ['required', 'string']]);
-
-        try {
-            $totalPrice = Crypt::decrypt($request->input('total_price'));
-        } catch (DecryptException $exception) {
-            return back()->with('error', 'Terjadi kesalahan, silakan coba kembali.');
-        }
-
         $lender = Lender::getDataLenderbyUserId(Auth::id());
         abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
-        DB::transaction(function () use ($id, $lender, $totalPrice) {
+        DB::transaction(function () use ($id, $lender) {
             $rentTransaction = RentTransaction::query()
                 ->whereKey($id)
                 ->lockForUpdate()

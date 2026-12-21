@@ -9,12 +9,11 @@ use App\Models\RentLog;
 use App\Models\Borrower;
 use Illuminate\Http\Request;
 use App\Models\RentTransaction;
+use App\Support\RentalPricing;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Contracts\Encryption\DecryptException;
 
 class C_HalPenyewaanPetani extends Controller
 {

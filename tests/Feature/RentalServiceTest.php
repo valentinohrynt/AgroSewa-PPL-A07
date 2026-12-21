@@ -186,6 +186,31 @@ class RentalServiceTest extends TestCase
         ]);
     }
 
+    public function test_three_day_rental_totals_can_exceed_integer_range(): void
+    {
+        $product = Product::create([
+            'name' => 'High Value Tractor',
+            'product_description' => 'Large rental value test',
+            'price' => 1000000000,
+            'lender_id' => $this->lender->id,
+        ]);
+
+        $transaction = RentTransaction::create([
+            'borrower_id' => $this->borrower->id,
+            'product_id' => $product->id,
+            'rent_date' => '2026-12-21',
+            'return_date' => '2026-12-23',
+            'daily_price' => 1000000000,
+        ]);
+
+        app(RentalService::class)->completeByLender($this->lender, $transaction->id);
+
+        self::assertDatabaseHas('rent_logs', [
+            'rent_transaction_id' => $transaction->id,
+            'total_price' => 3000000000,
+        ]);
+    }
+
     public function test_borrower_cancellation_creates_audit_log_and_releases_availability(): void
     {
         $transaction = RentTransaction::create([

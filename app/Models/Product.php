@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Lender;
 use App\Models\RentTransaction;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {

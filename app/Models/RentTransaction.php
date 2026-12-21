@@ -94,7 +94,7 @@ class RentTransaction extends Model
 
     public static function getDataRentTransactionbyBorrowerId($id)
     {
-        $DataRentTransactionbyBorrower = static::where('borrower_id', $id)->where('is_completed', 'no')->get();
+        $DataRentTransactionbyBorrower = static::with('product')->where('borrower_id', $id)->where('is_completed', 'no')->get();
         return $DataRentTransactionbyBorrower;
     }
 
@@ -106,7 +106,7 @@ class RentTransaction extends Model
 
     public static function getDataRentTransactionbyProductIds($ids)
     {
-        $DataRentTransactionbyProductIds = static::with('product', 'borrower')->whereIn('product_id', $ids)->where('is_completed', 'no')->get();
+        $DataRentTransactionbyProductIds = static::with(['product', 'borrower.village.district'])->whereIn('product_id', $ids)->where('is_completed', 'no')->get();
         return $DataRentTransactionbyProductIds;
     }
 

@@ -15,7 +15,9 @@ class C_HalRiwayatPengajuanBantuanKT extends Controller
         $user = Auth::user();
         $userId = $user -> id;
         $lender = Lender::getDataLenderbyUserId($userId);
-        $lenderId = $lender -> id;
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
+
+        $lenderId = $lender->id;
         
         $equipmentRequestLogs = EquipmentRequestLog::getDataEquipmentRequestLogbyLenderId($lenderId);
         

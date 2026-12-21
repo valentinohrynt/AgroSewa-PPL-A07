@@ -7,6 +7,7 @@ use App\Http\Middleware\OnlyGuest;
 use App\Http\Middleware\OnlyLender;
 use App\Http\Middleware\OnlySuperadmin;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Middleware;
 
@@ -30,5 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ])
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('app:update-is-rented-command')->everyMinute();
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        // Keep Laravel's default exception handler binding registered.
     })
     ->create();

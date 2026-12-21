@@ -14,7 +14,7 @@ class C_FormEditSewaAlat extends Controller
 {
     public function EditSewaAlat(Request $request, $id)
     {
-        $validated = $request->validate([
+        $validator = Validator::make($request->all(), [
             'rent_date' => ['required', 'date', 'after_or_equal:today'],
             'return_date' => [
                 'required',
@@ -35,6 +35,16 @@ class C_FormEditSewaAlat extends Controller
             'return_date.required' => 'Tanggal pengembalian harus diisi.',
             'return_date.after_or_equal' => 'Tanggal pengembalian harus sama dengan atau lebih dari tanggal awal.',
         ]);
+
+        if ($validator->fails()) {
+            return back()
+                ->withErrors($validator)
+                ->withInput()
+                ->with('editTransactionErrors', true)
+                ->with('editTransactionId', $id);
+        }
+
+        $validated = $validator->validated();
 
         $lender = Lender::getDataLenderbyUserId(Auth::id());
         abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');

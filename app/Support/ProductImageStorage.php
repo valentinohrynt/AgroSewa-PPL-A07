@@ -9,11 +9,15 @@ use RuntimeException;
 
 final class ProductImageStorage
 {
+    private const MAX_DIMENSION = 1600;
+    private const WEBP_QUALITY = 76;
+
     /**
-     * Store a validated product image and return its filename.
+     * Store a validated image with a collision-safe filename.
      *
-     * WebP is preferred when GD supports it. The original validated format is
-     * retained as a fallback for hosts without WebP support.
+     * Images are converted to WebP and downscaled when GD/WebP support exists.
+     * The validated original image format is retained as a compatibility
+     * fallback on hosts without GD or WebP support.
      */
     public function store(UploadedFile $image, string $productCode): string
     {
@@ -22,22 +26,85 @@ final class ProductImageStorage
 
         $suffix = Str::uuid()->toString();
 
-        if (function_exists('imagecreatefromstring') && function_exists('imagewebp')) {
+        if (
+            function_exists('imagecreatefromstring')
+            && function_exists('imagewebp')
+            && function_exists('imagecreatetruecolor')
+            && function_exists('imagecopyresampled')
+        ) {
             $imageData = file_get_contents($image->getPathname());
-            $imageResource = @imagecreatefromstring($imageData);
 
-            if ($imageResource === false) {
-                throw new RuntimeException('Unable to decode uploaded product image.');
+            if ($imageData === false) {
+                throw new RuntimeException('Unable to read the uploaded product image.');
+            }
+
+            $source = @imagecreatefromstring($imageData);
+
+            if ($source === false) {
+                throw new RuntimeException('Unable to decode the uploaded product image.');
+            }
+
+            $sourceWidth = imagesx($source);
+            $sourceHeight = imagesy($source);
+            $largestDimension = max($sourceWidth, $sourceHeight);
+            $scale = min(1, self::MAX_DIMENSION / max(1, $largestDimension));
+
+            $targetWidth = max(1, (int) round($sourceWidth * $scale));
+            $targetHeight = max(1, (int) round($sourceHeight * $scale));
+            $imageToSave = $source;
+            $resizedImage = null;
+
+            if ($targetWidth !== $sourceWidth || $targetHeight !== $sourceHeight) {
+                $resizedImage = imagecreatetruecolor($targetWidth, $targetHeight);
+
+                if ($resizedImage === false) {
+                    imagedestroy($source);
+                    throw new RuntimeException('Unable to allocate an optimized product image.');
+                }
+
+                imagealphablending($resizedImage, false);
+                imagesavealpha($resizedImage, true);
+                $transparent = imagecolorallocatealpha($resizedImage, 0, 0, 0, 127);
+                imagefilledrectangle(
+                    $resizedImage,
+                    0,
+                    0,
+                    $targetWidth,
+                    $targetHeight,
+                    $transparent
+                );
+
+                $resampled = imagecopyresampled(
+                    $resizedImage,
+                    $source,
+                    0,
+                    0,
+                    0,
+                    0,
+                    $targetWidth,
+                    $targetHeight,
+                    $sourceWidth,
+                    $sourceHeight
+                );
+
+                if (!$resampled) {
+                    imagedestroy($resizedImage);
+                    imagedestroy($source);
+                    throw new RuntimeException('Unable to resize the uploaded product image.');
+                }
+
+                $imageToSave = $resizedImage;
             }
 
             $fileName = $productCode . '-' . $suffix . '.webp';
             $absolutePath = $disk->path('product_img/' . $fileName);
+            $saved = @imagewebp($imageToSave, $absolutePath, self::WEBP_QUALITY);
 
-            imagealphablending($imageResource, false);
-            imagesavealpha($imageResource, true);
+            if ($resizedImage !== null) {
+                imagedestroy($resizedImage);
+            }
 
-            $saved = @imagewebp($imageResource, $absolutePath, 75);
-            imagedestroy($imageResource);
+            imagedestroy($source);
 
             if (!$saved) {
                 throw new RuntimeException('Unable to convert product image to WebP.');

@@ -14,33 +14,7 @@
     </ul>
 </li>
 
-@section('script')
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const district = document.getElementById('district');
-        const village = document.getElementById('village');
 
-        if (!district || !village) return;
-
-        function filterVillages() {
-            const districtId = district.value;
-            const options = Array.from(village.options);
-
-            options.forEach(option => {
-                option.hidden = option.dataset.district !== districtId;
-            });
-
-            const current = village.selectedOptions[0];
-            if (!current || current.hidden) {
-                village.value = options.find(option => !option.hidden)?.value ?? '';
-            }
-        }
-
-        district.addEventListener('change', filterVillages);
-        filterVillages();
-    });
-</script>
-@endsection
 
 @endsection
 
@@ -148,3 +122,32 @@
     </div>
 </section>
 @endsection
+
+@section('script')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const district = document.getElementById('district');
+    const village = document.getElementById('village');
+
+    if (!district || !village) return;
+
+    function filterVillages() {
+        const districtId = district.value;
+        const options = Array.from(village.options);
+
+        options.forEach(option => {
+            option.hidden = option.dataset.district !== districtId;
+        });
+
+        const current = village.selectedOptions[0];
+        if (!current || current.hidden) {
+            village.value = options.find(option => !option.hidden)?.value ?? '';
+        }
+    }
+
+    district.addEventListener('change', filterVillages);
+    filterVillages();
+});
+</script>
+@endsection
+

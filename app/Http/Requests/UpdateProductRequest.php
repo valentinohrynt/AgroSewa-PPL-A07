@@ -17,7 +17,7 @@ class UpdateProductRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'product_description' => ['nullable', 'string', 'max:255'],
             'price' => ['required', 'integer', 'min:1', 'max:2147483647'],
-            'product_img' => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
+            'product_img' => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048', 'dimensions:max_width=3000,max_height=3000'],
         ];
     }
 
@@ -42,6 +42,7 @@ class UpdateProductRequest extends FormRequest
             'product_img.image' => 'File harus berupa gambar.',
             'product_img.mimes' => 'Format gambar yang didukung adalah JPEG, PNG, atau JPG.',
             'product_img.max' => 'Ukuran gambar maksimal 2 MB.',
+            'product_img.dimensions' => 'Dimensi gambar maksimal 3000 × 3000 piksel.',
         ];
     }
 }

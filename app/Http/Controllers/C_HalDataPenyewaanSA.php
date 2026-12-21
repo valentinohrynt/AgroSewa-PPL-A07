@@ -12,9 +12,12 @@ class C_HalDataPenyewaanSA extends Controller
 {
     public function setHalDataPenyewaanSA(Request $request) // fungsi ini berguna untuk set halaman data penyewaan oleh superadmin
     {
-        $lender_id = $request->input('lender_id'); // mengambil lender_id dari input (dalam konteks ini input type hidden di view)
-        $lender = Lender::getDataLenderbyId($lender_id); // mengambil data lender berdasarkan id
-        $product = Product::getDataProductsbyLenderId($lender_id); // mengambil data product berdasarkan id
+        $validated = $request->validate([
+            'lender_id' => ['required', 'integer', 'exists:lenders,id'],
+        ]);
+
+        $lender = Lender::getDataLenderbyId((int) $validated['lender_id']);
+        $product = Product::getDataProductsbyLenderId($lender->id);
         $productIds = $product->pluck('id'); // mengambil id - id dari product
     
         $rentTransactions = RentTransaction::getDataRentTransactionbyProductIds($productIds); // mengambil data penyewaan berdasarkan id - id product

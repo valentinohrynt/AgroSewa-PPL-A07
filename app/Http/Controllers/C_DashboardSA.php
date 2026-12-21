@@ -10,10 +10,15 @@ class C_DashboardSA extends Controller
 {
     public function setDashboardSA() // set dashboard superadmin
     {
-        $countofTRT = RentTransaction::getDataNewRentTransaction()->count(); // mendapatkan jumlah transaksi hari ini
-        $countofTNU = User::getDataNewUser()->count(); // mendapatkan jumlah user baru (hari ini)
-        $countofART = RentTransaction::getAllDataRentTransaction()->count(); // mendapatkan jumlah semua transaksi
-        $countofAU = User::getAllDataUser()->count(); // mendapatkan jumlah semua user
+        $today = now()->toDateString();
+
+        $countofTRT = RentTransaction::query()
+            ->where('is_completed', 'no')
+            ->whereDate('rent_date', $today)
+            ->count();
+        $countofTNU = User::query()->whereDate('created_at', $today)->count();
+        $countofART = RentTransaction::query()->count();
+        $countofAU = User::query()->count();
 
         return view('superadmin.V_DashboardSA', compact('countofTRT', 'countofTNU', 'countofART', 'countofAU')); // return ke view dashboardSA dengan data - data di atasnya tadi
     }

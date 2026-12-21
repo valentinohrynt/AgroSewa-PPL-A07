@@ -31,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withCommands([
-        Commands\UpdateIsRentedCommand::class,
+        UpdateIsRentedCommand::class,
     ])
     ->withSchedule(function ($schedule) {
         $schedule->command('app:update-is-rented-command')->everyMinute();

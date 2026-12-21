@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Lender;
 use App\Models\Borrower;
-use Illuminate\Support\Facades\Auth;
 use App\Support\EncryptedRouteId;
+use Illuminate\Support\Facades\Auth;
 
 class C_HalDataAkunPetaniKT extends Controller
 {
@@ -17,12 +17,13 @@ class C_HalDataAkunPetaniKT extends Controller
         $borrowerId = EncryptedRouteId::resolve((string) $borrower_id);
 
         $borrower = Borrower::query()
-            ->with('user')
+            ->with(['user', 'village.district'])
             ->where('lender_id', $lender->id)
             ->findOrFail($borrowerId);
 
+        abort_unless($borrower->user, 404, 'Akun petani tidak ditemukan.');
+
         $user = $borrower->user;
-        abort_unless($user, 404);
 
         return view('lenders.V_HalDataAkunPetaniKT', compact('borrower', 'user'));
     }

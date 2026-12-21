@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Models\Lender;
 use App\Models\RentTransaction;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -25,6 +27,37 @@ class Product extends Model
     {
         $DataProducts = static::All();
         return $DataProducts;
+    }
+
+    /**
+     * Attach the current rental state to product listings without relying on
+     * a continuously running scheduler.
+     */
+    public function scopeWithCurrentRentalStatus(Builder $query): Builder
+    {
+        $today = now()->toDateString();
+
+        return $query->withExists([
+            'rentTransactions as current_rental_exists' => static function (Builder $rentQuery) use ($today): void {
+                $rentQuery
+                    ->where('is_completed', 'no')
+                    ->where('rent_date', '<=', $today)
+                    ->where('return_date', '>=', $today);
+            },
+        ]);
+    }
+
+    protected function isRented(): Attribute
+    {
+        return Attribute::make(
+            get: static function ($value, array $attributes): string {
+                if (array_key_exists('current_rental_exists', $attributes)) {
+                    return (bool) $attributes['current_rental_exists'] ? 'yes' : 'no';
+                }
+
+                return (string) ($value ?? 'no');
+            },
+        );
     }
 
     public static function getDataProductsbyRentTransaction($rentTransaction)

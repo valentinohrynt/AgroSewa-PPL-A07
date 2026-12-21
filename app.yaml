@@ -1,0 +1,35 @@
+kind: wasmer.io/App.v0
+name: agrosewa-ppl-a07
+owner: valentinohrynt
+package: .
+description: AgroSewa Laravel 13 application
+
+locality:
+  regions:
+    - fr-roub1
+
+capabilities:
+  database:
+    engine: mysql
+  instaboot:
+    requests:
+      - path: /
+
+volumes:
+  - name: product-images
+    mount: /app/public/storage
+
+env:
+  APP_NAME: "AgroSewa"
+  APP_ENV: "production"
+  APP_DEBUG: "false"
+  APP_TIMEZONE: "Asia/Jakarta"
+  DB_CONNECTION: "mysql"
+  CACHE_STORE: "database"
+  SESSION_DRIVER: "database"
+  SESSION_SERIALIZATION: "json"
+  SESSION_SECURE_COOKIE: "true"
+  QUEUE_CONNECTION: "sync"
+  LOG_CHANNEL: "stderr"
+  LOG_LEVEL: "warning"
+  PUBLIC_STORAGE_ROOT: "/app/public/storage"

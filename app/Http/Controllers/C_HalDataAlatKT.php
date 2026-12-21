@@ -20,6 +20,7 @@ class C_HalDataAlatKT extends Controller
         abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
         $products = Product::query()
+            ->withCurrentRentalStatus()
             ->where('lender_id', $lender->id)
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($filter) use ($search): void {

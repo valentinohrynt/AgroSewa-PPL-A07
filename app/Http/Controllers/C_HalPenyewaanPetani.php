@@ -21,6 +21,7 @@ class C_HalPenyewaanPetani extends Controller
 
         $lender = Lender::with('village.district')->findOrFail($borrower->lender_id);
         $products = Product::query()
+            ->withCurrentRentalStatus()
             ->where('lender_id', $borrower->lender_id)
             ->orderBy('name')
             ->paginate(12, ['*'], 'product_page')

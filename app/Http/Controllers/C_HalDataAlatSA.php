@@ -19,6 +19,7 @@ class C_HalDataAlatSA extends Controller
         $lender = Lender::getDataLenderbyId((int) $validated['lender_id']);
 
         $products = Product::query()
+            ->withCurrentRentalStatus()
             ->where('lender_id', $lender->id)
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($filter) use ($search): void {

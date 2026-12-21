@@ -36,13 +36,13 @@ class Borrower extends Model
     }
     public static function getAllDataBorrower()
     {
-        $AllDataBorrower = static::all();
+        $AllDataBorrower = static::with(['lender', 'village.district'])->get();
         return $AllDataBorrower;
     }
     public static function getAllActiveDataBorrowerbyLenderId($lender_id)
     {
         $status = 'active';
-        $AllActiveDataBorrowerbyLenderId = static::where('lender_id', $lender_id)
+        $AllActiveDataBorrowerbyLenderId = static::with('user')->where('lender_id', $lender_id)
             ->whereHas('user', function ($query) use ($status) {
                 $query->where('status', $status);
             })

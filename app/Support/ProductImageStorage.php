@@ -97,8 +97,9 @@ final class ProductImageStorage
             }
 
             $fileName = $productCode . '-' . $suffix . '.webp';
-            $absolutePath = $disk->path('product_img/' . $fileName);
-            $saved = @imagewebp($imageToSave, $absolutePath, self::WEBP_QUALITY);
+            ob_start();
+            $saved = @imagewebp($imageToSave, null, self::WEBP_QUALITY);
+            $webpBytes = ob_get_clean();
 
             if ($resizedImage !== null) {
                 imagedestroy($resizedImage);
@@ -106,8 +107,12 @@ final class ProductImageStorage
 
             imagedestroy($source);
 
-            if (!$saved) {
+            if (!$saved || !is_string($webpBytes) || $webpBytes === '') {
                 throw new RuntimeException('Unable to convert product image to WebP.');
+            }
+
+            if (!$disk->put('product_img/' . $fileName, $webpBytes)) {
+                throw new RuntimeException('Unable to store optimized product image.');
             }
 
             return $fileName;

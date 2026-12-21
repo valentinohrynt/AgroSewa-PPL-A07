@@ -4,14 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\Lender;
 use App\Models\Product;
+use App\Support\ProductImageStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class C_FormEditDataAlat extends Controller
 {
-    public function EditDataAlat(Request $request, $id)
-    {
+    public function EditDataAlat(
+        Request $request,
+        $id,
+        ProductImageStorage $imageStorage
+    ) {
         $lender = Lender::getDataLenderbyUserId(Auth::id());
         abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
@@ -41,50 +46,22 @@ class C_FormEditDataAlat extends Controller
             'price' => $validated['price'],
         ];
 
+        $newImageName = null;
+        $oldImageName = $product->product_img;
+
         try {
             if ($request->hasFile('product_img')) {
-                $image = $request->file('product_img');
-                $imageData = file_get_contents($image->getPathname());
-                $imageResource = imagecreatefromstring($imageData);
-
-                if ($imageResource === false) {
-                    return back()->withInput()->with('error', 'Gambar tidak dapat diproses. Silakan gunakan file gambar lain.');
-                }
-
-                $directory = storage_path('app/public/product_img');
-                if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
-                    imagedestroy($imageResource);
-                    throw new \RuntimeException('Unable to create product image directory.');
-                }
-
-                if (function_exists('imagewebp')) {
-                    // Preserve transparency when converting uploaded PNG images to WebP.
-                    imagealphablending($imageResource, false);
-                    imagesavealpha($imageResource, true);
-                    $imageName = $product->product_code . '.webp';
-                    $saved = imagewebp(
-                        $imageResource,
-                        $directory . DIRECTORY_SEPARATOR . $imageName,
-                        75
-                    );
-                } else {
-                    $imageName = $product->product_code . '.' . strtolower($image->getClientOriginalExtension());
-                    $saved = $image->move($directory, $imageName);
-                }
-
-                imagedestroy($imageResource);
-
-                if (!$saved) {
-                    throw new \RuntimeException('Unable to save product image.');
-                }
-
-                $data['product_img'] = $imageName;
+                $newImageName = $imageStorage->store(
+                    $request->file('product_img'),
+                    $product->product_code
+                );
+                $data['product_img'] = $newImageName;
             }
 
             $product->update($data);
+        } catch (Throwable $exception) {
+            $imageStorage->delete($newImageName);
 
-            return back()->with('success', 'Sukses, data berhasil diedit.');
-        } catch (\Throwable $exception) {
             Log::error('Product update failed.', [
                 'product_id' => $product->id,
                 'lender_id' => $lender->id,
@@ -93,5 +70,11 @@ class C_FormEditDataAlat extends Controller
 
             return back()->withInput()->with('error', 'Gagal menyimpan perubahan alat. Silakan coba kembali.');
         }
+
+        if ($newImageName !== null && $oldImageName !== $newImageName) {
+            $imageStorage->delete($oldImageName);
+        }
+
+        return back()->with('success', 'Sukses, data berhasil diedit.');
     }
 }

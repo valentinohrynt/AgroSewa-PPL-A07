@@ -31,9 +31,10 @@
             <h2>Akun Petani</h2>
             <h6>DAFTAR AKUN PETANI</h6>
         </div>
-        <div class="input-group mb-3">
-            <input type="text" class="form-control" placeholder="Cari berdasarkan Nama Petani" id="searchInput">
-        </div>
+        <form method="GET" action="{{ url()->current() }}" class="input-group mb-3" role="search">
+            <input type="search" class="form-control" name="search" id="searchInput" value="{{ $search }}" placeholder="Cari nama petani" aria-label="Cari petani">
+            <button type="submit" class="btn btn-outline-secondary" aria-label="Cari"><i class="fas fa-search"></i></button>
+        </form>
         <table class="table">
             <thead>
                 <tr>
@@ -48,7 +49,7 @@
                 $encryptedBorrowerId = encrypt($item->id);
                 @endphp
                 <tr onclick="submitForm('{{ $item->id }}')">
-                    <td>{{ $loop->iteration }}</td>
+                    <td>{{ $borrowers->firstItem() + $loop->index }}</td>
                     <td>{{ $item->name }}</td>
                     <td>
                         <form id="form_{{ $item->id }}" action="{{ route('HalDataAkunPetaniKT', ['borrower_id' => $encryptedBorrowerId]) }}" method="get">
@@ -84,6 +85,11 @@
                 @endforeach
             </tbody>
         </table>
+        @if ($borrowers->hasPages())
+        <div class="d-flex justify-content-center mt-3">
+            {{ $borrowers->onEachSide(1)->links() }}
+        </div>
+        @endif
     </div>
 </section>
 <script>

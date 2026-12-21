@@ -15,7 +15,7 @@ class C_HalDataPengajuanBantuanPemerintah extends Controller
         $lenderId = EncryptedRouteId::resolve((string) $lender_id);
         $lender = Lender::getDataLenderbyId($lenderId);
 
-        $equipmentRequests = EquipmentRequest::query()
+        $equipmentRequest = EquipmentRequest::query()
             ->with(['productCategory', 'equipmentRequestLog'])
             ->where('lender_id', $lenderId)
             ->where('is_approved', 'process')
@@ -24,7 +24,7 @@ class C_HalDataPengajuanBantuanPemerintah extends Controller
 
         return view(
             'government.V_HalDataPengajuanBantuanPemerintah',
-            compact('lender', 'equipmentRequests')
+            compact('lender', 'equipmentRequest')
         );
     }
 

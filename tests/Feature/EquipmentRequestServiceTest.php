@@ -1,0 +1,112 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\EquipmentRequest;
+use App\Models\Lender;
+use App\Models\User;
+use App\Services\EquipmentRequestService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Tests\TestCase;
+
+class EquipmentRequestServiceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Lender $lender;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        DB::table('roles')->insert([
+            ['id' => 2, 'name' => 'government', 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 4, 'name' => 'lender', 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        $districtId = DB::table('districts')->insertGetId([
+            'name' => 'District Test',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $villageId = DB::table('villages')->insertGetId([
+            'name' => 'Village Test',
+            'district_id' => $districtId,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $user = User::create([
+            'username' => 'lender-proposal-test',
+            'password' => 'password',
+            'role_id' => 4,
+            'status' => 'active',
+        ]);
+
+        $this->lender = Lender::create([
+            'name' => 'Proposal Lender',
+            'phone' => '081234567890',
+            'street' => 'Proposal Street',
+            'village_id' => $villageId,
+            'user_id' => $user->id,
+        ]);
+
+        DB::table('product_categories')->insert([
+            'name' => 'Tractor',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    public function test_proposal_file_and_audit_log_are_created_together(): void
+    {
+        Storage::fake('public');
+
+        $proposal = UploadedFile::fake()->createWithContent(
+            'proposal.pdf',
+            "%PDF-1.4\\nAgroSewa test proposal"
+        );
+
+        $request = app(EquipmentRequestService::class)->create(
+            $this->lender,
+            $proposal,
+            1
+        );
+
+        self::assertSame('process', $request->is_approved);
+        self::assertStringStartsWith('PB', $request->equipment_request_number);
+        self::assertStringEndsWith('.pdf', $request->pdf_file_name);
+        Storage::disk('public')->assertExists('pdf_files/' . $request->pdf_file_name);
+        self::assertDatabaseHas('equipment_request_logs', [
+            'equipment_request_id' => $request->id,
+        ]);
+    }
+
+    public function test_a_proposal_can_only_be_decided_once(): void
+    {
+        $request = EquipmentRequest::create([
+            'lender_id' => $this->lender->id,
+            'product_category_id' => 1,
+            'is_approved' => 'process',
+        ]);
+
+        $service = app(EquipmentRequestService::class);
+        $service->decide($request->id, 'accepted');
+
+        self::assertSame('accepted', $request->fresh()->is_approved);
+
+        try {
+            $service->decide($request->id, 'rejected');
+            self::fail('A decided proposal must not be decided again.');
+        } catch (HttpException $exception) {
+            self::assertSame(409, $exception->getStatusCode());
+        }
+
+        self::assertSame('accepted', $request->fresh()->is_approved);
+    }
+}

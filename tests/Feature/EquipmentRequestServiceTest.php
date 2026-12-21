@@ -87,6 +87,35 @@ class EquipmentRequestServiceTest extends TestCase
         ]);
     }
 
+    public function test_a_lender_cannot_create_a_second_pending_proposal(): void
+    {
+        Storage::fake('public');
+
+        $service = app(EquipmentRequestService::class);
+        $firstProposal = UploadedFile::fake()->createWithContent(
+            'first-proposal.pdf',
+            "%PDF-1.4\\nFirst proposal"
+        );
+
+        $service->create($this->lender, $firstProposal, 1);
+
+        $secondProposal = UploadedFile::fake()->createWithContent(
+            'second-proposal.pdf',
+            "%PDF-1.4\\nSecond proposal"
+        );
+
+        try {
+            $service->create($this->lender, $secondProposal, 1);
+            self::fail('A second pending proposal must be rejected.');
+        } catch (HttpException $exception) {
+            self::assertSame(409, $exception->getStatusCode());
+        }
+
+        self::assertDatabaseCount('equipment_requests', 1);
+        self::assertDatabaseCount('equipment_request_logs', 1);
+        self::assertCount(1, Storage::disk('public')->allFiles('pdf_files'));
+    }
+
     public function test_a_proposal_can_only_be_decided_once(): void
     {
         $request = EquipmentRequest::create([

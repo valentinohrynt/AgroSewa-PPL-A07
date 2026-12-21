@@ -50,7 +50,7 @@ class C_FormEditProfilSA extends Controller
             'email' => ['required', 'email', Rule::unique('users')->ignore($userId),], // email harus diisi, valid berbentuk email (contoh: 4hW9m@example.com), dan unique (email harus unik) namun boleh sama dengan email yang dipakai oleh user ini sebelumnya
             'phone' => ['required', 'regex:/^(\+62|0)\d{9,12}$/'], // nomor hp harus diisi dan harus berupa angka dan harus diawali dengan 0 atau +62
             'street' => 'required', // alamat harus diisi
-            'village_id' => 'required', // desa harus diisi
+            'village_id' => 'required|exists:villages,id', // desa harus diisi
             'oldPassword' => 'required',   // kata sandi lama harus diisi
             'username' => ['required', Rule::unique('users')->ignore($userId)], // username harus diisi dan unique (username harus unik) namun boleh sama dengan username yang dipakai oleh user ini sebelumnya
             'newPassword' => $request->filled('newPassword') ? 'min:8' : '' // kata sandi baru tidak wajib diisi, namun jika diisi dan minimal 8 karakter

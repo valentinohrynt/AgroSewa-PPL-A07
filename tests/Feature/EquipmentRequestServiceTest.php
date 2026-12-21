@@ -117,6 +117,34 @@ class EquipmentRequestServiceTest extends TestCase
         self::assertCount(1, Storage::disk('public')->allFiles('pdf_files'));
     }
 
+    public function test_equipment_request_histories_are_paginated_and_eager_loaded(): void
+    {
+        for ($index = 0; $index < 26; $index++) {
+            $request = EquipmentRequest::create([
+                'lender_id' => $this->lender->id,
+                'product_category_id' => $this->categoryId,
+                'is_approved' => $index % 2 === 0 ? 'accepted' : 'rejected',
+            ]);
+
+            EquipmentRequestLog::create([
+                'equipment_request_id' => $request->id,
+            ]);
+        }
+
+        $lenderHistory = EquipmentRequestLog::getDataEquipmentRequestLogbyLenderId($this->lender->id);
+        $allHistory = EquipmentRequestLog::getDataEquipmentRequestLog();
+
+        self::assertCount(25, $lenderHistory);
+        self::assertSame(26, $lenderHistory->total());
+        self::assertCount(25, $allHistory);
+        self::assertSame(26, $allHistory->total());
+
+        $log = $lenderHistory->getCollection()->first();
+        self::assertTrue($log->relationLoaded('equipmentRequest'));
+        self::assertTrue($log->equipmentRequest->relationLoaded('productCategory'));
+        self::assertTrue($log->equipmentRequest->relationLoaded('lender'));
+    }
+
     public function test_a_proposal_can_only_be_decided_once(): void
     {
         $request = EquipmentRequest::create([

@@ -106,7 +106,7 @@
             @if ($rentLogs -> isNotEmpty())
             @foreach ($rentLogs as $item)
             <tr data-item-id = "{{ $item->id }}">
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $rentLogs->firstItem() + $loop->index }}</td>
                 <td>{{ $item->rentTransaction->transaction_number }}</td>
                 <td>{{ \Carbon\Carbon::parse($item->actual_return_date)->translatedFormat('j F Y') }}</td>
                 <td>{{ $item->rentTransaction->product->name }}</td>
@@ -117,6 +117,11 @@
             @endif
         </tbody>
     </table>
+    @if ($rentLogs->hasPages())
+    <div class="d-flex justify-content-center mt-3">
+        {{ $rentLogs->onEachSide(1)->links() }}
+    </div>
+    @endif
     <div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-labelledby="detailModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">

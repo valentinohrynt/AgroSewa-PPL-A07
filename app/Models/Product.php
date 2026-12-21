@@ -102,10 +102,9 @@ class Product extends Model
         parent::boot();
 
         static::creating(function ($product) {
-            $latestProduct = self::latest()->first();
-            $latestCode = $latestProduct ? $latestProduct->product_code : 'P000';
-            $newCode = 'P' . str_pad(intval(substr($latestCode, 1)) + 1, 4, '0', STR_PAD_LEFT);
-            $product->product_code = $newCode;
+            // A sortable unique identifier avoids duplicate sequential codes
+            // when two lenders create products at the same time.
+            $product->product_code ??= 'P' . Str::ulid();
         });
     }
 }

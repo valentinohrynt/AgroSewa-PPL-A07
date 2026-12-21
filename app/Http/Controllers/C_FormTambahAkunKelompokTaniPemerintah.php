@@ -38,11 +38,11 @@ class C_FormTambahAkunKelompokTaniPemerintah extends Controller
 
         $validator = Validator::make($request->all(), [ // validasi inputan user
             'name' => 'required', // harus diisi
-            'nik' => 'required', // harus diisi
+            'nik' => ['required', Rule::unique('lenders', 'nik')], // harus diisi
             'email' => ['required', 'email', Rule::unique('users')], // validasi email, dimana email harus diisi, valid berbentuk email (contoh: 4hW9m@example.com), dan unique (email harus unik)
             'phone' => ['required', 'regex:/^(\+62|0)\d{9,12}$/'], // validasi nomor HP, dimana nomor HP harus diisi, dan harus dimulai dengan 0 atau +62
             'street' => 'required', // harus diisi
-            'village_id' => 'required', // harus diisi
+            'village_id' => 'required|exists:villages,id', // harus diisi
             'password' => 'required|min:8', // harus diisi, minimal 8 karakter
             'username' => 'required|unique:users', // validasi username, dimana username harus diisi, dan unique (username harus unik)
         ], $messages);
@@ -57,15 +57,18 @@ class C_FormTambahAkunKelompokTaniPemerintah extends Controller
         $PasswordUnhashed = $request->input('password'); // mengambil inputan password
 
         $roleId = 4; // role id 4 = lender
-        $user = User::postDataUser($Username, $PasswordUnhashed, $Email, $roleId); // memanggil fungsi postDataUser (membuat data user baru) 
+        DB::transaction(function () use ($Username, $PasswordUnhashed, $Email, $roleId, $request) {
+            $userId = User::postDataUser($Username, $PasswordUnhashed, $Email, $roleId);
 
-        $userId = $user; // mengambil id user
-        $name = $request->input('name'); // mengambil inputan name
-        $nik = $request->input('nik'); // mengambil inputan nik
-        $phone = $request->input('phone'); // mengambil inputan phone
-        $street = $request->input('street'); // mengambil inputan street
-        $village_id = $request->input('village_id'); // mengambil inputan village_id
-        Lender::postDataLender($name, $nik, $phone, $street, $village_id, $userId); // memanggil fungsi postDataLender (membuat data lender baru)
+            Lender::postDataLender(
+                $request->input('name'),
+                $request->input('nik'),
+                $request->input('phone'),
+                $request->input('street'),
+                $request->input('village_id'),
+                $userId
+            );
+        });
 
         return redirect()->back()->with('success', 'Data Akun Kelompok Tani berhasil dibuat'); // kembalikan ke halaman form tambah akun kelompok tani pemerintah dengan pemberitahuan data akun kelompok tani berhasil dibuat
     }

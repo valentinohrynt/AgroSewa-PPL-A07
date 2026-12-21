@@ -17,12 +17,22 @@ class C_FormSewaAlat extends Controller
 {
     public function setFormSewaAlat(Request $request, $product_id) // fungsi ini digunakan untuk set form sewa alat
     {
-        $user = Auth::user(); // mendapatkan data user yang sedang login
-        $userId = $user->id; // mendapatkan id user yang sedang login
-        $borrower = Borrower::getDataBorrowerbyUserId($userId); // mendapatkan data borrower berdasarkan id
-        $productId = Crypt::decrypt($product_id); // mendapatkan id product
+        $borrower = Borrower::getDataBorrowerbyUserId(Auth::id());
 
-        $rentTransactions = RentTransaction::getDataRentTransactionByProductId($productId)->get(); // mendapatkan data rent transaction berdasarkan id
+        abort_unless($borrower, 403, 'Profil petani tidak ditemukan.');
+
+        try {
+            $productId = Crypt::decrypt($product_id);
+        } catch (DecryptException $exception) {
+            return redirect()->route('HalPenyewaanPetani()')
+                ->with('error', 'Data alat tidak valid. Silakan pilih alat kembali.');
+        }
+
+        $product = Product::query()
+            ->where('lender_id', $borrower->lender_id)
+            ->findOrFail($productId);
+
+        $rentTransactions = RentTransaction::getDataRentTransactionByProductId($productId)->get();
         $events = []; // inisialisasi array events, ini digunakan untuk mengisi kalender di halaman FormSewaAlat
         if (!$rentTransactions->isEmpty()) { // jika data rent transaction tidak kosong 
             foreach ($rentTransactions as $transaction) { // looping data rent transaction
@@ -35,8 +45,6 @@ class C_FormSewaAlat extends Controller
                 ];
             }
         }
-        $product = Product::getDataProductsbyId($productId); // mendapatkan data product berdasarkan id
-
         return view('borrowers.V_FormSewaAlat', compact('product', 'events', 'borrower')); // mengembalikan view V_FormSewaAlat dengan $product, $events, $borrower
     }
 

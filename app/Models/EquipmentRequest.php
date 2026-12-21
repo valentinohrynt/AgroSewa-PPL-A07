@@ -69,7 +69,7 @@ class EquipmentRequest extends Model
         static::creating(function ($equipmentRequest) {
             // Random, database-unique identifiers avoid duplicate sequence values
             // when two lenders submit proposals concurrently.
-            $equipmentRequest->equipment_request_number ??= 'PB' . Str::upper(Str::random(10));
+            $equipmentRequest->equipment_request_number ??= 'PB' . Str::ulid();
         });
     }
 }

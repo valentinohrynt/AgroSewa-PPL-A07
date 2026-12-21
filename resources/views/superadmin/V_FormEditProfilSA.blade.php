@@ -107,12 +107,12 @@
                     @php
                     $selectedVillageId = old('village_id', $superadmin->village_id);
                     @endphp
-                    <select name="village_id" id="village" style="cursor: not-allowed;" disabled>
+                    <select name="village_id" id="village" required>
                         @foreach ($villages as $village)
                         <option value="{{ $village->id }}" data-district="{{ $village->district_id }}" @if($selectedVillageId==$village->id) selected @endif>{{ $village->name }}</option>
                         @endforeach
                     </select>
-                    <input type="text" name="street" value="{{ old('address', $superadmin->street) }}">
+                    <input type="text" name="street" value="{{ old('street', $superadmin->street) }}">
                 </div>
             </span>
         </li>

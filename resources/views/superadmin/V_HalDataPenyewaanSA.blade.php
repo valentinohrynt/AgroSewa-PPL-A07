@@ -81,12 +81,13 @@
 <div class="order">
     <div class="head">
         Penyewaan Poktan {{$lender->name}}
-        <div class="form-input">
-            <input type="text" id="searchInput" placeholder="Pencarian" />
-            <button type="button" id="searchBtn" class="search-btn">
+        <form method="GET" action="{{ url()->current() }}" class="form-input" role="search">
+            <input type="hidden" name="lender_id" value="{{ $lender->id }}">
+            <input type="search" id="searchInput" name="search" value="{{ $search }}" placeholder="Cari nomor transaksi, alat, atau penyewa" aria-label="Cari transaksi">
+            <button type="submit" id="searchBtn" class="search-btn" aria-label="Cari">
                 <i class="fas fa-search search-icon"></i>
             </button>
-        </div>
+        </form>
     </div>
     <table class="table">
         <thead>
@@ -102,7 +103,7 @@
             @if ($rentTransactions -> isNotEmpty())
             @foreach ($rentTransactions as $item)
             <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $rentTransactions->firstItem() + $loop->index }}</td>
                 <td>{{ $item->transaction_number }}</td>
                 <td>{{ $item->product->name }}</td>
                 <td>{{ $item->borrower->name }}</td>
@@ -155,6 +156,11 @@
             @endif
         </tbody>
     </table>
+    @if ($rentTransactions->hasPages())
+    <div class="d-flex justify-content-center mt-3">
+        {{ $rentTransactions->onEachSide(1)->links() }}
+    </div>
+    @endif
 </div>
 @endsection
 

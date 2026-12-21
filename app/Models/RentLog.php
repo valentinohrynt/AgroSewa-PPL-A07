@@ -25,7 +25,8 @@ class RentLog extends Model
                     });
             })
             ->orderByDesc('actual_return_date')
-            ->get();
+            ->paginate(25)
+            ->withQueryString();
 
         return $DataRentLogbyBorrowerId;
     }
@@ -40,7 +41,8 @@ class RentLog extends Model
                 $query->where('is_completed', 'yes')->orWhere('is_completed', 'cancelled');
             })
             ->orderByDesc('actual_return_date')
-            ->get();
+            ->paginate(25)
+            ->withQueryString();
 
         return $DataRentLogbyLenderId;
     }

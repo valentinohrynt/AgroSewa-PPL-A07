@@ -69,6 +69,7 @@ class BorrowerRegistrationTest extends TestCase
             'nik' => '9876543210123456',
             'street' => 'Borrower Street',
             'land_area' => '1.25',
+            'district_id' => DB::table('villages')->where('id', $this->villageId)->value('district_id'),
             'lender_id' => $this->lender->id,
             'village_id' => $this->villageId,
         ]);

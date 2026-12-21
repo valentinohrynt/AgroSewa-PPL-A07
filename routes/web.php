@@ -59,16 +59,16 @@ Route::get('/', function () {
 
 Route::middleware('only_guest')->group(function () {
     Route::get('login', [AuthController::class, 'login'])->name('login');
-    Route::post('login', [AuthController::class, 'authenticating']);
+    Route::post('login', [AuthController::class, 'authenticating'])->middleware('throttle:5,1');
 
     Route::get('register', [AuthController::class, 'showDistrictsandVillages'])->name('register');
-    Route::post('register', [AuthController::class, 'registerProcess']);
+    Route::post('register', [AuthController::class, 'registerProcess'])->middleware('throttle:3,1');
 
     Route::get('forgot-password', [AuthController::class, 'forgotPassword'])->name('password.request');
-    Route::post('forgot-password', [AuthController::class, 'forgotPasswordProcess'])->name('password.email');
+    Route::post('forgot-password', [AuthController::class, 'forgotPasswordProcess'])->middleware('throttle:3,1')->name('password.email');
 
     Route::get('/reset-password/{token}', [AuthController::class, 'resetPassword'])->name('password.reset');
-    Route::post('/reset-password', [AuthController::class, 'resetPasswordProcess'])->name('password.update');
+    Route::post('/reset-password', [AuthController::class, 'resetPasswordProcess'])->middleware('throttle:5,1')->name('password.update');
 });
 
 // Route::get('/email/verify', function () {

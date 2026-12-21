@@ -97,7 +97,7 @@ class C_HalPenyewaanKT extends Controller
 
             abort_unless($rentTransaction->is_completed === 'no', 409, 'Transaksi ini sudah tidak aktif.');
             $totalPrice = RentalPricing::calculateTotal(
-                (int) $product->price,
+                (int) $rentTransaction->daily_price,
                 $rentTransaction->rent_date,
                 $rentTransaction->return_date
             );

@@ -23,8 +23,17 @@ class StoreBorrowerAccountRequest extends FormRequest
             'nik' => ['required', 'digits_between:8,20', Rule::unique('borrowers', 'nik')],
             'street' => ['required', 'string', 'max:255'],
             'land_area' => ['required', 'numeric', 'min:0.00001', 'max:999.99999'],
-            'lender_id' => ['required', 'integer', 'exists:lenders,id'],
-            'village_id' => ['required', 'integer', 'exists:villages,id'],
+            'district_id' => ['required', 'integer', 'exists:districts,id'],
+            'village_id' => [
+                'required',
+                'integer',
+                Rule::exists('villages', 'id')->where('district_id', $this->input('district_id')),
+            ],
+            'lender_id' => [
+                'required',
+                'integer',
+                Rule::exists('lenders', 'id')->where('village_id', $this->input('village_id')),
+            ],
         ];
     }
 
@@ -40,8 +49,12 @@ class StoreBorrowerAccountRequest extends FormRequest
             'email.unique' => 'Alamat email sudah digunakan.',
             'land_area.min' => 'Luas lahan harus lebih besar dari nol.',
             'land_area.max' => 'Luas lahan melebihi batas maksimum.',
-            'lender_id.exists' => 'Kelompok tani yang dipilih tidak valid.',
-            'village_id.exists' => 'Desa yang dipilih tidak valid.',
+            'district_id.required' => 'Kecamatan wajib dipilih.',
+            'district_id.exists' => 'Kecamatan yang dipilih tidak valid.',
+            'village_id.required' => 'Desa wajib dipilih.',
+            'village_id.exists' => 'Desa harus berada di kecamatan yang dipilih.',
+            'lender_id.required' => 'Kelompok tani wajib dipilih.',
+            'lender_id.exists' => 'Kelompok tani harus berada di desa yang dipilih.',
         ];
     }
 }

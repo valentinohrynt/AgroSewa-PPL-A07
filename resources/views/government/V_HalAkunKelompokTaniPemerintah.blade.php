@@ -128,43 +128,7 @@
 
 @section('script')
 
-<script>
-    $(document).ready(function() {
-        function filterRows(searchText) {
-            $('.table tbody tr').each(function() {
-                var lenderName = $(this).find('td:eq(1)').text().toLowerCase();
-                var districtName = $(this).find('td:eq(2)').text().toLowerCase();
-                if (searchText === '' || lenderName.includes(searchText) || districtName.includes(searchText)) {
-                    $(this).show();
-                } else {
-                    $(this).hide();
-                }
-            });
-        }
-        $('#searchBtn').on('click', function() {
-            var searchText = $('#searchInput').val().toLowerCase();
-            filterRows(searchText);
-        });
-        $('#searchInput').on('keydown', function(event) {
-            if (event.key === "Enter") {
-                var searchText = $(this).val().toLowerCase();
-                filterRows(searchText);
-            }
-        });
-        $('#searchInput').on('keydown', function(event) {
-            if (event.key === "Enter") {
-                var searchText = $(this).val().toLowerCase();
-                filterRows(searchText);
-            }
-        });
-        $('#searchInput').on('input', function() {
-            var searchText = $(this).val().toLowerCase();
-            if (searchText === '') {
-                $('.table tbody tr').show();
-            }
-        });
-    });
-    $(document).ready(function() {
+<script>$(document).ready(function() {
         function checkEquipmentRequest() {
             $.ajax({
                 url: '{{ route('checkEquipmentRequest()') }}'

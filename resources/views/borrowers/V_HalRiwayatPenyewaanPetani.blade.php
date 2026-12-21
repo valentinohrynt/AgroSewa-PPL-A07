@@ -35,7 +35,7 @@
             <tbody>
                 @foreach ($rentLogs as $item)
                 <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
-                    <td>{{ $loop->iteration }}</td>
+                    <td>{{ $rentLogs->firstItem() + $loop->index }}</td>
                     <td>{{ $item->rentTransaction->transaction_number }}</td>
                     <td>{{ $item->rentTransaction->product->name }}</td>
                     <td>{{ \Carbon\Carbon::parse($item->actual_return_date)->translatedFormat('j F Y') }}</td>
@@ -81,21 +81,14 @@
                 @endforeach
             </tbody>
         </table>
+    @if ($rentLogs->hasPages())
+    <div class="d-flex justify-content-center mt-3">
+        {{ $rentLogs->onEachSide(1)->links() }}
+    </div>
+    @endif
     </div>
 </section>
-<script>
-    document.getElementById('rent_date').addEventListener('change', function() {
-        var rentDate = new Date(this.value);
-        var returnDateInput = document.getElementById('return_date');
 
-        var minReturnDate = new Date(rentDate.getTime() + (24 * 60 * 60 * 1000));
-        returnDateInput.setAttribute('min', minReturnDate.toISOString().split('T')[0]);
-
-        if (returnDateInput.valueAsDate < minReturnDate) {
-            returnDateInput.value = minReturnDate.toISOString().split('T')[0];
-        }
-    });
-</script>
 @endsection
 
 @if (session('editTransactionErrors'))

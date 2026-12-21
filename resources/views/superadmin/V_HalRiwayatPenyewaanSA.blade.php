@@ -15,7 +15,7 @@
         </li>
         <i class="fas fa-chevron-right"></i>
         <li>
-            <form id="form_{{ $lender->id }}" action="{{ route('HalRiwayatPenyewaanSA()') }}" method="post">
+            <form id="form_{{ $lender->id }}" action="{{ route('HalRiwayatPenyewaanSA()') }}" method="GET">
                 @csrf
                 <input type="hidden" name="lender_id" value="{{ $lender->id }}">
                 <a class="active" onclick="submitForm('{{ $lender->id }}')" style="cursor:pointer;">Riwayat Penyewaan {{$lender->name}}</a>
@@ -72,7 +72,7 @@
 
 @section('content-box-info')
 <div class="box-info" style="display:flex; justify-content: flex-end;">
-    <form id="form_{{ $lender->id }}" action="{{ route('HalRiwayatPengajuanBantuanSA()') }}" method="post">
+    <form id="form_{{ $lender->id }}" action="{{ route('HalRiwayatPengajuanBantuanSA()') }}" method="GET">
         @csrf
         <input type="hidden" name="lender_id" value="{{ $lender->id }}">
         <button type="submit" onclick="submitForm('{{ $lender->id }}')" class="btn btn-success" style="width: 10rem;">Pengajuan Bantuan</button>

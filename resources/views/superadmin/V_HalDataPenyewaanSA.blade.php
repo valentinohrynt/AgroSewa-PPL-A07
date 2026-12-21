@@ -69,7 +69,7 @@
 
 @section('content-box-info')
 <div class="box-info" style="display:flex; justify-content: flex-end;">
-    <form id="form_{{ $lender->id }}" action="{{ route('HalDataAlatSA') }}" method="post">
+    <form id="form_{{ $lender->id }}" action="{{ route('HalDataAlatSA') }}" method="GET">
         @csrf
         <input type="hidden" name="lender_id" value="{{ $lender->id }}">
         <button type="submit" onclick="submitForm('{{ $lender->id }}')" class="btn btn-success" style="width:10rem;">Data Alat</button>

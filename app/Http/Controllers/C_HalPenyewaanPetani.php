@@ -22,10 +22,12 @@ class C_HalPenyewaanPetani extends Controller
         $user = Auth::user();
         $userId = $user->id;
         $borrower = Borrower::getDataBorrowerbyUserId($userId);
+        abort_unless($borrower, 403, 'Profil petani tidak ditemukan.');
+
         $borrowerId = $borrower->id;
         $borrowerLenderId = $borrower->lender_id;
 
-        $lender = Lender::getDataLenderbyId($borrowerLenderId);
+        $lender = Lender::with('village.district')->findOrFail($borrowerLenderId);
         $products = Product::getDataProductsbyLenderId($borrowerLenderId);
         $rentTransactions = RentTransaction::getDataRentTransactionbyBorrowerId($borrowerId);
 

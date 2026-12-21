@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class Government extends Model
 {
     use HasFactory;
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function village()
     {
         return $this->belongsTo(Village::class);

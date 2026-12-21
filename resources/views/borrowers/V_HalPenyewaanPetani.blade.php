@@ -183,6 +183,11 @@
           </div>
         </div>
         @endforeach
+        @if ($products->hasPages())
+        <div class="col-12 d-flex justify-content-center mt-3">
+          {{ $products->onEachSide(1)->links() }}
+        </div>
+        @endif
         <div class="modal fade" id="lenderDetailModal{{ $lender->id }}" tabindex="-1" role="dialog" aria-labelledby="lenderDetailModalLabel{{ $lender->id }}" aria-hidden="true">
           <div class="modal-dialog" role="document">
             <div class="modal-content">

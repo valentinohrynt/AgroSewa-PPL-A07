@@ -16,7 +16,12 @@ class OnlySuperadmin
      */
     public function handle(Request $request, Closure $next): Response
     {
+        if (Auth::check() && Auth::user()->status !== 'active') {
+            return redirect()->route('blocked');
+        }
+
         abort_unless(Auth::check() && (int) Auth::user()->role_id === 1, 403);
+
         return $next($request);
     }
 }

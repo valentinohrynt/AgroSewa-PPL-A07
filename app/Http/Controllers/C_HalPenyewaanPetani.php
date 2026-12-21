@@ -57,7 +57,7 @@ class C_HalPenyewaanPetani extends Controller
 
             $product = Product::query()->where('lender_id', $borrower->lender_id)->lockForUpdate()->findOrFail($rentTransaction->product_id);
             $totalPrice = RentalPricing::calculateTotal(
-                (int) $product->price,
+                (int) $rentTransaction->daily_price,
                 $rentTransaction->rent_date,
                 $rentTransaction->return_date
             );

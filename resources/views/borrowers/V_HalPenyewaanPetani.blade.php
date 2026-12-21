@@ -108,12 +108,8 @@
                 </div>
                 <div class="modal-footer">
                   <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tidak</button>
-                  @php
-                  $encryptedTotalPrice = encrypt($total);
-                  @endphp
                   <form action="{{ route('BatalPenyewaanPetani()', $item->id) }}" method="POST">
                     @csrf
-                    <input type="hidden" name="total_price" value="{{$encryptedTotalPrice}}">
                     @method('PUT')
                     <button type="submit" class="btn btn-success">Ya</button>
                   </form>

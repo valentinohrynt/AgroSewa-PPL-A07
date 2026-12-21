@@ -21,6 +21,17 @@ class UpdateProductRequest extends FormRequest
         ];
     }
 
+    protected function failedValidation(Validator $validator): void
+    {
+        throw new HttpResponseException(
+            redirect()->back()
+                ->withErrors($validator)
+                ->withInput()
+                ->with('editItemErrors', true)
+                ->with('editItemId', $this->route('id'))
+        );
+    }
+
     public function messages(): array
     {
         return [

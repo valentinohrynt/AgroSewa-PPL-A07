@@ -14,7 +14,7 @@ class C_DashboardSA extends Controller
 
         $countofTRT = RentTransaction::query()
             ->where('is_completed', 'no')
-            ->whereDate('rent_date', $today)
+            ->whereDate('created_at', $today)
             ->count();
         $countofTNU = User::query()->whereDate('created_at', $today)->count();
         $countofART = RentTransaction::query()->count();

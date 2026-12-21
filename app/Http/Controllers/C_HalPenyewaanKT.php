@@ -16,14 +16,16 @@ class C_HalPenyewaanKT extends Controller
 {
     public function setHalPenyewaanKT()
     {
-        $user = Auth::user();
-        $userId = $user->id;
-        $lender = Lender::getDataLenderbyUserId($userId);
-        $lenderId = $lender->id;
-        $product = Product::getDataProductsbyLenderId($lenderId);
-        $productIds = $product->pluck('id');
+        $lender = Lender::getDataLenderbyUserId(Auth::id());
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
-        $rentTransactions = RentTransaction::getDataRentTransactionbyProductIds($productIds);
+        $rentTransactions = RentTransaction::query()
+            ->with(['product', 'borrower.village.district'])
+            ->where('is_completed', 'no')
+            ->whereHas('product', function ($query) use ($lender) {
+                $query->where('lender_id', $lender->id);
+            })
+            ->get();
 
         return view('lenders.V_HalPenyewaanKT', ['rentTransactions' => $rentTransactions]);
     }

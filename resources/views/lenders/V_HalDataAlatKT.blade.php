@@ -31,6 +31,10 @@
             <h2>Alat</h2>
             <h6>Berikut alat yang Anda sediakan</h6>
         </div>
+        <form method="GET" action="{{ url()->current() }}" class="input-group mb-3" role="search">
+            <input type="search" class="form-control" name="search" value="{{ $search }}" placeholder="Cari nama atau kode alat" aria-label="Cari alat">
+            <button type="submit" class="btn btn-outline-secondary" aria-label="Cari"><i class="bi-search"></i></button>
+        </form>
         <table class="table">
             <div class="row pb-2 justify-content-between">
                 <div class="col-4">
@@ -54,7 +58,7 @@
             <tbody>
                 @foreach ($products as $item)
                 <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
-                    <td>{{ $loop->iteration }}</td>
+                    <td>{{ $products->firstItem() + $loop->index }}</td>
                     <td>{{ $item->product_code }}</td>
                     <td>{{ $item->name }}</td>
                     <td>Rp{{ $item->price }}</td>
@@ -171,6 +175,11 @@
                 </div>
             </div>
         </table>
+        @if ($products->hasPages())
+        <div class="d-flex justify-content-center mt-3">
+            {{ $products->onEachSide(1)->links() }}
+        </div>
+        @endif
     </div>
 </section>
 

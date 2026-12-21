@@ -25,7 +25,12 @@ class UpdateLenderAccountByGovernmentRequest extends FormRequest
             'username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($lender->user_id)],
             'phone' => ['required', 'regex:/^(\+62|0)\d{9,12}$/'],
             'street' => ['required', 'string', 'max:255'],
-            'village_id' => ['required', 'integer', 'exists:villages,id'],
+            'district_id' => ['required', 'integer', 'exists:districts,id'],
+            'village_id' => [
+                'required',
+                'integer',
+                Rule::exists('villages', 'id')->where('district_id', $this->input('district_id')),
+            ],
             'password' => ['nullable', 'string', 'min:8'],
             'governmentPassword' => ['required', 'string'],
         ];

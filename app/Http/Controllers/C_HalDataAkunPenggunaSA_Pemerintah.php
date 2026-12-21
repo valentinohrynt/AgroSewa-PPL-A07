@@ -13,7 +13,7 @@ class C_HalDataAkunPenggunaSA_Pemerintah extends Controller
 {
     public function setHalDataAkunPenggunaSA_Pemerintah(Request $request, $government_id) // fungsi ini berguna untuk menampilkan ke halaman data akun pemerintah
     {
-        $governmentId = Crypt::decrypt($government_id); // fungsi ini berguna untuk mendekripsi id (decrypt government_id)
+        $governmentId = EncryptedRouteId::resolve((string) $government_id); // fungsi ini berguna untuk mendekripsi id (decrypt government_id)
         $government = Government::getDataGovernmentbyId($governmentId); // mengambil data pemerintah berdasarkan id
         $userId = $government->user_id; // mengambil id user 
         $user = User::getDataUserbyId($userId); // mengambil data user berdasarkan id

@@ -10,13 +10,19 @@ class C_DashboardSA extends Controller
 {
     public function setDashboardSA() // set dashboard superadmin
     {
-        $today = now()->toDateString();
+        $startOfToday = now()->startOfDay();
+        $startOfTomorrow = $startOfToday->copy()->addDay();
 
         $countofTRT = RentTransaction::query()
             ->where('is_completed', 'no')
-            ->whereDate('created_at', $today)
+            ->where('created_at', '>=', $startOfToday)
+            ->where('created_at', '<', $startOfTomorrow)
             ->count();
-        $countofTNU = User::query()->whereDate('created_at', $today)->count();
+
+        $countofTNU = User::query()
+            ->where('created_at', '>=', $startOfToday)
+            ->where('created_at', '<', $startOfTomorrow)
+            ->count();
         $countofART = RentTransaction::query()->count();
         $countofAU = User::query()->count();
 

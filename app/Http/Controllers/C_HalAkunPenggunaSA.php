@@ -12,9 +12,9 @@ class C_HalAkunPenggunaSA extends Controller
     public function setHalAkunPenggunaSA() // Fungsi ini berguna untuk menampilkan halaman HalAkunPenggunaSA
     {
 
-        $countofGov = Government::getAllDataGovernment()->count(); // mengambil jumlah row semua data pemerintah
-        $countofBorrowers = Borrower::getAllDataBorrower()->count(); // mengambil jumlah row semua data petani 
-        $countofLenders = Lender::getAllDataLender()->count(); // mengambil semua row semua data kelompok tani
+        $countofGov = Government::query()->count();
+        $countofBorrowers = Borrower::query()->count();
+        $countofLenders = Lender::query()->count();
 
         return view('superadmin.V_HalAkunPenggunaSA', compact('countofGov', 'countofBorrowers', 'countofLenders')); // return ke halaman HalAkunPenggunaSA
     }

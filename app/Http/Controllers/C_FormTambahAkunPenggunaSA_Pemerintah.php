@@ -42,7 +42,7 @@ class C_FormTambahAkunPenggunaSA_Pemerintah extends Controller
             'email' => ['required', 'email', Rule::unique('users')], // email harus diisi dan harus unique 
             'phone' => ['required', 'regex:/^(\+62|0)\d{9,12}$/'], // nomor hp harus diisi dan harus valid (contoh: +6281234567890 atau 0123456789, intinya diawali 0 atau +62 dan panjangnya antara 9 sampai 12 angka) 
             'street' => 'required', // alamat harus diisi
-            'village_id' => 'required', // desa harus diisi
+            'village_id' => 'required|exists:villages,id', // desa harus diisi
             'password' => 'required|min:8', // kata sandi harus diisi dan minimal 8 karakter
             'username' => 'required|unique:users', // username harus diisi dan harus unique
         ], $messages);
@@ -56,14 +56,17 @@ class C_FormTambahAkunPenggunaSA_Pemerintah extends Controller
         $PasswordUnhashed = $request->input('password'); // mengambil inputan password
 
         $roleId = 2; // role id pemerintah
-        $user = User::postDataUser($Username, $PasswordUnhashed, $Email, $roleId); // memanggil fungsi postDataUser
+        DB::transaction(function () use ($Username, $PasswordUnhashed, $Email, $roleId, $request) {
+            $userId = User::postDataUser($Username, $PasswordUnhashed, $Email, $roleId);
 
-        $userId = $user; // mengambil id user
-        $name = $request->input('name'); // mengambil inputan name
-        $phone = $request->input('phone'); // mengambil inputan phone
-        $street = $request->input('street'); // mengambil inputan street
-        $village_id = $request->input('village_id'); // mengambil inputan village_id
-        Government::postDataGovernment($name, $phone, $street, $village_id, $userId); // memanggil fungsi postDataGovernment
+            Government::postDataGovernment(
+                $request->input('name'),
+                $request->input('phone'),
+                $request->input('street'),
+                $request->input('village_id'),
+                $userId
+            );
+        });
 
         return redirect()->back()->with('success', 'Data Akun Pemerintah berhasil dibuat'); // kembalikan ke halaman form dengan pesan sukses
     }

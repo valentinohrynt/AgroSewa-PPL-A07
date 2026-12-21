@@ -21,7 +21,13 @@ class C_HalPenyewaanPetani extends Controller
 
         $lender = Lender::with('village.district')->findOrFail($borrower->lender_id);
         $products = Product::getDataProductsbyLenderId($borrower->lender_id);
-        $rentTransactions = RentTransaction::getDataRentTransactionbyBorrowerId($borrower->id);
+        $rentTransactions = RentTransaction::query()
+            ->with('product')
+            ->where('borrower_id', $borrower->id)
+            ->where('is_completed', 'no')
+            ->orderByDesc('created_at')
+            ->paginate(10)
+            ->withQueryString();
 
         Session::put('borrower_id', $borrower->id);
 

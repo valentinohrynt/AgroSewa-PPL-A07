@@ -17,7 +17,7 @@ class C_HalPengajuanBantuanKT extends Controller
         abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
         $productCategories = ProductCategory::query()->orderBy('name')->get();
-        $equipmentRequests = EquipmentRequest::query()
+        $equipmentRequest = EquipmentRequest::query()
             ->with('productCategory')
             ->where('lender_id', $lender->id)
             ->where('is_approved', 'process')
@@ -26,7 +26,7 @@ class C_HalPengajuanBantuanKT extends Controller
 
         return view(
             'lenders.V_HalPengajuanBantuanKT',
-            compact('equipmentRequests', 'productCategories')
+            compact('equipmentRequest', 'productCategories')
         );
     }
 

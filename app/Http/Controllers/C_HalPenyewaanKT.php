@@ -10,20 +10,37 @@ use Illuminate\Support\Facades\Auth;
 
 class C_HalPenyewaanKT extends Controller
 {
-    public function setHalPenyewaanKT()
+    public function setHalPenyewaanKT(Request $request)
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['search'] ?? '');
         $lender = Lender::getDataLenderbyUserId(Auth::id());
         abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
         $rentTransactions = RentTransaction::query()
             ->with(['product', 'borrower.village.district'])
             ->where('is_completed', 'no')
-            ->whereHas('product', function ($query) use ($lender) {
+            ->whereHas('product', function ($query) use ($lender): void {
                 $query->where('lender_id', $lender->id);
             })
-            ->get();
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($filter) use ($search): void {
+                    $filter->where('transaction_number', 'like', '%' . $search . '%')
+                        ->orWhereHas('product', function ($productQuery) use ($search): void {
+                            $productQuery->where('name', 'like', '%' . $search . '%');
+                        })
+                        ->orWhereHas('borrower', function ($borrowerQuery) use ($search): void {
+                            $borrowerQuery->where('name', 'like', '%' . $search . '%');
+                        });
+                });
+            })
+            ->orderByDesc('created_at')
+            ->paginate(25)
+            ->withQueryString();
 
-        return view('lenders.V_HalPenyewaanKT', compact('rentTransactions'));
+        return view('lenders.V_HalPenyewaanKT', compact('rentTransactions', 'search'));
     }
 
     public function SelesaiPenyewaan(

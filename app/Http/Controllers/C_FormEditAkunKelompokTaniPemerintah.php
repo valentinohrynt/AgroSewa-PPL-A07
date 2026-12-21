@@ -20,7 +20,7 @@ class C_FormEditAkunKelompokTaniPemerintah extends Controller
         $lender = Lender::with('village.district')->findOrFail($lenderId);
         $user = User::findOrFail($lender->user_id);
         $districts = District::orderBy('name')->get();
-        $villages = Village::orderBy('name')->get();
+        $villages = Village::with('district')->orderBy('name')->get();
 
         return view('government.V_FormEditAkunKelompokTaniPemerintah', compact('lender', 'user', 'villages', 'districts'));
     }

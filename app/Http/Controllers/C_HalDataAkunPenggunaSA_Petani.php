@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Borrower;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
+use App\Support\EncryptedRouteId;
 
 class C_HalDataAkunPenggunaSA_Petani extends Controller
 {

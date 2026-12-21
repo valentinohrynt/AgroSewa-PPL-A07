@@ -17,7 +17,7 @@ class C_FormEditProfilSA extends Controller
         $user = Auth::user();
         $superadmin = Superadmin::with('village.district')->where('user_id', $user->id)->firstOrFail();
         $districts = District::orderBy('name')->get();
-        $villages = Village::orderBy('name')->get();
+        $villages = Village::with('district')->orderBy('name')->get();
 
         return view('superadmin.V_FormEditProfilSA', compact('superadmin', 'user', 'villages', 'districts'));
     }

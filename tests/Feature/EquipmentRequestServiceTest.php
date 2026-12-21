@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\EquipmentRequest;
+use App\Models\EquipmentRequestLog;
 use App\Models\Lender;
 use App\Models\User;
 use App\Services\EquipmentRequestService;

@@ -229,4 +229,4 @@ Route::middleware('auth')->group(function () {
     Route::get('/blocked', [AuthController::class, 'blocked'])->name('blocked');
 });
 
-Route::get('/checkEquipmentRequestData', [C_CheckEquipmentRequest::class, 'check'])->name('checkEquipmentRequest()');
+Route::get('/checkEquipmentRequestData', [C_CheckEquipmentRequest::class, 'check'])->name('checkEquipmentRequest()');->middleware(['auth', 'only_government']);

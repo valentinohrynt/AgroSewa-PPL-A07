@@ -102,6 +102,7 @@ class AdministrativeAccountCreationTest extends TestCase
                 'email' => 'dinas-new@example.test',
                 'phone' => '081234567890',
                 'street' => 'Jalan Pemerintah',
+                'district_id' => DB::table('villages')->where('id', $this->villageId)->value('district_id'),
                 'village_id' => $this->villageId,
                 'password' => 'secure-password',
                 'username' => 'dinas-new',

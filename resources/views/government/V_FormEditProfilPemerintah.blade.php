@@ -99,7 +99,7 @@
                 </div>
                 <div class="profil">
                     <h4>Alamat</h4>
-                    <select name="district_id" id="district" class="">
+                    <select name="district_id" id="district" class="" required
                         @foreach($districts as $district)
                         <option value="{{ $district->id }}" @if(old('district_id', $government->village->district->id) == $district->id) selected @endif>{{ $district->name }}</option>
                         @endforeach

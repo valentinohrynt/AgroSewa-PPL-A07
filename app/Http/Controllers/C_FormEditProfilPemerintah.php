@@ -17,7 +17,7 @@ class C_FormEditProfilPemerintah extends Controller
         $user = Auth::user();
         $government = Government::with('village.district')->where('user_id', $user->id)->firstOrFail();
         $districts = District::orderBy('name')->get();
-        $villages = Village::orderBy('name')->get();
+        $villages = Village::with('district')->orderBy('name')->get();
 
         return view('government.V_FormEditProfilPemerintah', compact('government', 'user', 'villages', 'districts'));
     }

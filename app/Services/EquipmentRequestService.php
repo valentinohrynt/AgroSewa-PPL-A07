@@ -20,6 +20,21 @@ final class EquipmentRequestService
 
         try {
             return DB::transaction(function () use ($lender, $pdfFile, $categoryId, &$storedPath) {
+                $lockedLender = Lender::query()
+                    ->lockForUpdate()
+                    ->findOrFail($lender->id);
+
+                $hasPendingRequest = EquipmentRequest::query()
+                    ->where('lender_id', $lockedLender->id)
+                    ->where('is_approved', 'process')
+                    ->exists();
+
+                abort_if(
+                    $hasPendingRequest,
+                    409,
+                    'Kelompok tani masih memiliki pengajuan bantuan yang sedang diproses.'
+                );
+
                 $request = EquipmentRequest::create([
                     'lender_id' => $lender->id,
                     'product_category_id' => $categoryId,

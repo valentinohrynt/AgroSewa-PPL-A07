@@ -180,9 +180,6 @@
                         </div>
                     </div>
                 </div>
-                @php
-                $encryptedTotalPrice = encrypt($total);
-                @endphp
                 <div class="modal fade" id="confirmationCompleteModal{{ $item->id }}" tabindex="-1" aria-labelledby="confirmationCompleteModalLabel{{ $item->id }}" aria-hidden="true">
                     <div class="modal-dialog">
                         <div class="modal-content">
@@ -196,8 +193,6 @@
                                 <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tidak</button>
                                 <form action="{{ route('SelesaiPenyewaan()', $item->id) }}" method="POST">
                                     @csrf
-                                    <input type="hidden" name="total_price" value="{{ $encryptedTotalPrice }}">
-                                    <input type="hidden" name="land_area" value="{{ $item->borrower->land_area }}">
                                     @method('PATCH')
                                     <button type="submit" class="btn btn-success">Ya</button>
                                 </form>
@@ -219,7 +214,6 @@
                                 <form action="{{ route('BatalPenyewaan()', $item->id) }}" method="POST">
                                     @csrf
                                     <input type="hidden" name="total_price" value="{{ $encryptedTotalPrice }}">
-                                    <input type="hidden" name="land_area" value="">
                                     @method('PATCH')
                                     <button type="submit" class="btn btn-success">Ya</button>
                                 </form>

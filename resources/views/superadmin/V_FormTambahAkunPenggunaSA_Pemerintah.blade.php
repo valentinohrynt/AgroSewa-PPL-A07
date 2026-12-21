@@ -103,15 +103,15 @@
                 <div class="profil">
                     <h4>Alamat</h4>
                     <select name="district_id" id="district" class="">
-                        <option value="">Pilih Kecamatan</option>
+                        <option value="" @selected(!old('district_id'))>Pilih Kecamatan</option>
                         @foreach($districts as $district)
-                        <option value="{{ $district->id }}">{{ $district->name }}</option>
+                        <option value="{{ $district->id }}" @selected(old('district_id') == $district->id)>{{ $district->name }}</option>
                         @endforeach
                     </select>
                     <select name="village_id" id="village" required>
-                        <option value="">Pilih Desa</option>
+                        <option value="" @selected(!old('village_id'))>Pilih Desa</option>
                         @foreach ($villages as $village)
-                        <option value="{{ $village->id }}" data-district="{{ $village->district_id }}">{{ $village->name }}</option>
+                        <option value="{{ $village->id }}" data-district="{{ $village->district_id }}" @selected(old('village_id') == $village->id)>{{ $village->name }}</option>
                         @endforeach
                     </select>
                     <input type="text" name="street" placeholder="Masukkan alamat (nama jalan)">

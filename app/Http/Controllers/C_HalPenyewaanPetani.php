@@ -20,7 +20,11 @@ class C_HalPenyewaanPetani extends Controller
         abort_unless($borrower, 403, 'Profil petani tidak ditemukan.');
 
         $lender = Lender::with('village.district')->findOrFail($borrower->lender_id);
-        $products = Product::getDataProductsbyLenderId($borrower->lender_id);
+        $products = Product::query()
+            ->where('lender_id', $borrower->lender_id)
+            ->orderBy('name')
+            ->paginate(12)
+            ->withQueryString();
         $rentTransactions = RentTransaction::query()
             ->with('product')
             ->where('borrower_id', $borrower->id)

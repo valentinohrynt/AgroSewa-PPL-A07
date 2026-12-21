@@ -49,9 +49,10 @@ class Lender extends Model
 
     public static function getDataLenderbyEquipmentRequestData()
     {
-        $DataLenderbyEquipmentRequestData = static::whereHas('equipmentRequests', function ($query) {
-            $query->where('is_approved', 'process');
-        })->get();
+        $DataLenderbyEquipmentRequestData = static::with(['village.district'])
+            ->whereHas('equipmentRequests', function ($query) {
+                $query->where('is_approved', 'process');
+            })->get();
         return $DataLenderbyEquipmentRequestData;
         
     }
@@ -92,7 +93,7 @@ class Lender extends Model
     }
     public static function getAllDataLender()
     {
-        $AllDataLender = static::all();
+        $AllDataLender = static::with(['village.district'])->get();
         return $AllDataLender;
     }
     use HasFactory;

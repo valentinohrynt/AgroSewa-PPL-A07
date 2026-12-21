@@ -69,7 +69,7 @@ class EquipmentRequestServiceTest extends TestCase
 
         $proposal = UploadedFile::fake()->createWithContent(
             'proposal.pdf',
-            "%PDF-1.4\\nAgroSewa test proposal"
+            "%PDF-1.4\nAgroSewa test proposal"
         );
 
         $request = app(EquipmentRequestService::class)->create(

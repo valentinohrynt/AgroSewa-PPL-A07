@@ -109,7 +109,7 @@
                 <td> @php
                     $returnDate = Carbon\Carbon::parse($item->return_date);
                     $rentDate = Carbon\Carbon::parse($item->rent_date);
-                    $price = floatval($item->product->price);
+                    $price = (int) $item->daily_price;
                     $daysDifference = ($rentDate->diffInDays($returnDate))+1;
                     $total = $price * $daysDifference;
                     @endphp

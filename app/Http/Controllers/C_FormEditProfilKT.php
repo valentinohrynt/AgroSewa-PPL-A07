@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateLenderProfileRequest;
 use App\Models\Lender;
+use App\Models\District;
+use App\Models\Village;
 use App\Services\ProfileUpdateService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -14,8 +16,8 @@ class C_FormEditProfilKT extends Controller
     {
         $user = Auth::user();
         $lender = Lender::with('village.district')->where('user_id', $user->id)->firstOrFail();
-        $districts = \App\Models\District::orderBy('name')->get();
-        $villages = \App\Models\Village::orderBy('name')->get();
+        $districts = District::orderBy('name')->get();
+        $villages = Village::with('district')->orderBy('name')->get();
 
         return view('lenders.V_FormEditProfilKT', compact('lender', 'user', 'villages', 'districts'));
     }

@@ -103,7 +103,7 @@
             </tr>
         </thead>
         <tbody>
-            @if ($rentLogs -> isNotEmpty())
+            @if ($rentLogs->count() > 0)
             @foreach ($rentLogs as $item)
             <tr data-item-id = "{{ $item->id }}">
                 <td>{{ $rentLogs->firstItem() + $loop->index }}</td>

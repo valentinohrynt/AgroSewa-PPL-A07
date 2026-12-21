@@ -19,13 +19,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->append(OnlySuperadmin::class);
-        $middleware->append(OnlyBorrower::class);
-        $middleware->append(OnlyGovernment::class);
-        $middleware->append(OnlyLender::class);
-        $middleware->append(OnlyGuest::class);
-
-
         $middleware->alias([
             'only_superadmin' => OnlySuperadmin::class,
             'only_borrower' => OnlyBorrower::class,
@@ -38,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withCommands([
-        Commands\UpdateIsRentedCommand::class,
+        UpdateIsRentedCommand::class,
     ])
     ->withSchedule(function ($schedule) {
         $schedule->command('app:update-is-rented-command')->everyMinute();

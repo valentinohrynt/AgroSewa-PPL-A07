@@ -15,7 +15,7 @@
             </li>
             <i class="fas fa-chevron-right"></i>
             <li>
-                <form id="form_{{ $lender->id }}" action="{{ route('HalRiwayatPenyewaanPemerintah()') }}" method="post">
+                <form id="form_{{ $lender->id }}" action="{{ route('HalRiwayatPenyewaanPemerintah()') }}" method="GET">
                     @csrf
                     <input type="hidden" name="lender_id" value="{{ $lender->id }}">
                     <a class="active" onclick="submitForm('{{ $lender->id }}')" style="cursor:pointer;">Riwayat Penyewaan
@@ -74,7 +74,7 @@
 
 @section('content-box-info')
     <div class="box-info" style="display:flex; justify-content: flex-end;">
-        <form id="form_{{ $lender->id }}" action="{{ route('HalRiwayatPengajuanBantuanPemerintah()') }}" method="post">
+        <form id="form_{{ $lender->id }}" action="{{ route('HalRiwayatPengajuanBantuanPemerintah()') }}" method="GET">
             @csrf
             <input type="hidden" name="lender_id" value="{{ $lender->id }}">
             <button type="submit" onclick="submitForm('{{ $lender->id }}')" class="btn btn-success"
@@ -106,23 +106,15 @@
                 </tr>
             </thead>
             <tbody>
-                @if ($rentLogs->isNotEmpty())
+                @if ($rentLogs->count() > 0)
                     @foreach ($rentLogs as $item)
                         <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
-                            <td>{{ $loop->iteration }}</td>
+                            <td>{{ $rentLogs->firstItem() + $loop->index }}</td>
                             <td>{{ $item->rentTransaction->transaction_number }}</td>
                             <td>{{ \Carbon\Carbon::parse($item->actual_return_date)->translatedFormat('j F Y') }}</td>
                             <td>{{ $item->rentTransaction->product->name }}</td>
                             <td>{{ $item->rentTransaction->borrower->name }}</td>
-                            <td> @php
-                                $returnDate = Carbon\Carbon::parse($item->rentTransaction->return_date);
-                                $rentDate = Carbon\Carbon::parse($item->rentTransaction->rent_date);
-                                $price = floatval($item->rentTransaction->product->price);
-                                $daysDifference = $rentDate->diffInDays($returnDate) + 1;
-                                $total = $price * $daysDifference;
-                            @endphp
-                                {{ $total }}
-                            </td>
+                            <td>Rp{{ number_format((int) $item->total_price, 0, ',', '.') }}</td>
                         </tr>
                         <div class="modal fade " id="detailModal{{ $item->id }}" tabindex="-1" role="dialog"
                             aria-labelledby="detailModalLabel{{ $item->id }}" aria-hidden="true">
@@ -166,6 +158,11 @@
                 @endif
             </tbody>
         </table>
+    @if ($rentLogs->hasPages())
+    <div class="d-flex justify-content-center mt-3">
+        {{ $rentLogs->onEachSide(1)->links() }}
+    </div>
+    @endif
     </div>
 @endsection
 

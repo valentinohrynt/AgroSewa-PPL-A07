@@ -89,12 +89,13 @@
 <div class="order">
     <div class="head">
         <h3>Data Alat {{$lender->name}}</h3>
-        <div class="form-input">
-            <input type="text" id="searchInput" placeholder="Pencarian" />
-            <button type="button" id="searchBtn" class="search-btn">
+        <form method="GET" action="{{ url()->current() }}" class="form-input" role="search">
+            <input type="hidden" name="lender_id" value="{{ $lender->id }}">
+            <input type="search" id="searchInput" name="search" value="{{ $search }}" placeholder="Cari nama atau kode alat" aria-label="Cari alat">
+            <button type="submit" id="searchBtn" class="search-btn" aria-label="Cari">
                 <i class="fas fa-search search-icon"></i>
             </button>
-        </div>
+        </form>
     </div>
     <table class="table">
         <thead>
@@ -105,10 +106,10 @@
             </tr>
         </thead>
         <tbody>
-            @if ($products->isNotEmpty())
+            @if ($products->count() > 0)
             @foreach ($products as $item)
             <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $products->firstItem() + $loop->index }}</td>
                 <td>{{ $item->product_code }}</td>
                 <td>{{ $item->name }}</td>
             </tr>
@@ -148,43 +149,12 @@
             @endif
         </tbody>
     </table>
+    @if ($products->hasPages())
+    <div class="d-flex justify-content-center mt-3">
+        {{ $products->onEachSide(1)->links() }}
+    </div>
+    @endif
 </div>
 @endsection
 
-@section('script')
 
-<script>
-    $(document).ready(function() {
-        function filterRows(searchText) {
-            $('.table tbody tr').each(function() {
-                var productCode = $(this).find('td:eq(1)').text().toLowerCase();
-                var productName = $(this).find('td:eq(2)').text().toLowerCase();
-                if (searchText === '' || productCode.includes(searchText) || productName.includes(
-                        searchText)) {
-                    $(this).show();
-                } else {
-                    $(this).hide();
-                }
-            });
-        }
-        $('#searchBtn').on('click', function() {
-            var searchText = $('#searchInput').val().toLowerCase();
-            filterRows(searchText);
-        });
-        $('#searchInput').on('keydown', function(event) {
-            if (event.key === "Enter") {
-                var searchText = $(this).val().toLowerCase();
-                filterRows(searchText);
-            }
-        });
-        $('#searchInput').on('input', function() {
-            var searchText = $(this).val().toLowerCase();
-            if (searchText === '') {
-                $('.table tbody tr').show();
-            }
-        });
-    });
-
-</script>
-
-@endsection

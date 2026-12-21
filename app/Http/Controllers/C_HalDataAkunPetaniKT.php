@@ -2,19 +2,29 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Models\Lender;
 use App\Models\Borrower;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Crypt;
+use App\Support\EncryptedRouteId;
+use Illuminate\Support\Facades\Auth;
 
 class C_HalDataAkunPetaniKT extends Controller
 {
-    public function setHalDataAkunPetaniKT($borrower_id) // Fungsi ini untuk menampilkan data borrower / petani oleh kelompok tani
+    public function setHalDataAkunPetaniKT($borrower_id)
     {
-        $borrowerId = Crypt::decrypt($borrower_id); // decrypt id borrower
-        $borrower = Borrower::getDataBorrowerbyId($borrowerId); // Mengambil data borrower berdasarkan id
-        $userId = $borrower->user_id; // Mengambil id user dari data borrower
-        $user = User::getDataUserbyId($userId); // Mengambil data user berdasarkan id
-        return view('lenders.V_HalDataAkunPetaniKT', compact('borrower', 'user')); // menampilkan halaman data akun petani dengan bersamaan data borrower dan user
+        $lender = Lender::getDataLenderbyUserId(Auth::id());
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
+
+        $borrowerId = EncryptedRouteId::resolve((string) $borrower_id);
+
+        $borrower = Borrower::query()
+            ->with(['user', 'village.district'])
+            ->where('lender_id', $lender->id)
+            ->findOrFail($borrowerId);
+
+        abort_unless($borrower->user, 404, 'Akun petani tidak ditemukan.');
+
+        $user = $borrower->user;
+
+        return view('lenders.V_HalDataAkunPetaniKT', compact('borrower', 'user'));
     }
 }

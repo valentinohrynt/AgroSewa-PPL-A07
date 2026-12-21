@@ -5,31 +5,61 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Lender;
 use App\Models\Borrower;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Facades\DB;
 
 class C_HalAkunPetaniKT extends Controller
 {
-    public function setHalAkunPetaniKT() // Fungsi ini untuk menampilkan ke halaman akun petani
+    public function setHalAkunPetaniKT(Request $request)
     {
-        $user = Auth::user(); // mengambil data user yang sedang login
-        $user_id = $user->id; // mengambil id user
-        $lender = Lender::getDataLenderbyUserId($user_id); // mengambil data lender berdasarkan id user
-        $lender_id = $lender->id; // mengambil id lender
-        $borrowers = Borrower::getAllActiveDataBorrowerbyLenderId($lender_id); // mengambil data borrower berdasarkan id lender
-        return view('lenders.V_HalAkunPetaniKT', compact('borrowers')); // mengembalikan view V_HalAkunPetaniKT beserta data borrowers
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+
+        $lender = Lender::getDataLenderbyUserId(Auth::id());
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
+
+        $borrowers = Borrower::query()
+            ->with('user')
+            ->where('lender_id', $lender->id)
+            ->whereHas('user', function ($query): void {
+                $query->where('status', 'active');
+            })
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where('name', 'like', '%' . $search . '%');
+            })
+            ->orderBy('name')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('lenders.V_HalAkunPetaniKT', compact('borrowers', 'search'));
     }
 
-    public function HalDataAkunPetaniKT($borrower_id) // Fungsi ini untuk redirect / berpindah ke halaman data akun petani
+    public function HalDataAkunPetaniKT($borrower_id)
     {
-        return redirect()->route('HalDataAkunPetaniKT', ['borrower_id' => $borrower_id]); // mengembalikan ke halaman data akun petani bersamaan dengan id borrower
+        return redirect()->route('HalDataAkunPetaniKT', ['borrower_id' => $borrower_id]);
     }
 
-    public function BlokirAkunPetani(Request $request, $borrower_id) // Fungsi ini untuk memblokir akun petani
+    public function BlokirAkunPetani(Request $request, $borrower_id)
     {
-        $borrower = Borrower::getDataBorrowerbyId($borrower_id); // mengambil data borrower berdasarkan id
-        $user_id = $borrower->user_id; // mengambil id user
-        User::patchStatustoInactive($user_id); // memblokir akun user
-        return redirect()->back()->with('success', 'Akun petani berhasil diblokir!'); // mengembalikan ke halaman akun petani 
+        $lender = Lender::getDataLenderbyUserId(Auth::id());
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
+
+        DB::transaction(function () use ($lender, $borrower_id): void {
+            $borrower = Borrower::query()
+                ->where('lender_id', $lender->id)
+                ->lockForUpdate()
+                ->findOrFail($borrower_id);
+
+            User::query()
+                ->whereKey($borrower->user_id)
+                ->lockForUpdate()
+                ->firstOrFail()
+                ->update(['status' => 'inactive']);
+        }, 3);
+
+        return back()->with('success', 'Akun petani berhasil diblokir.');
     }
 }

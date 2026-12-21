@@ -14,15 +14,22 @@ class C_HalRiwayatPenyewaanKT extends Controller
         $user = Auth::user();
         $userId = $user->id;
         $lender = Lender::getDataLenderbyUserId($userId);
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
+
         $lenderId = $lender->id;
         $rentLogs = RentLog::getDataRentLogbyLenderId($lenderId);
 
-        $currentMonth = Carbon::now()->month;
-        $currentYear = Carbon::now()->year;
-        $income = RentLog::whereHas('rentTransaction', function ($query) {
-            $query->where('is_completed', 'yes');
-        })->whereMonth('created_at', $currentMonth)
-            ->whereYear('created_at', $currentYear)
+        $monthStart = Carbon::now()->startOfMonth();
+        $nextMonth = $monthStart->copy()->addMonth();
+        $income = RentLog::query()
+            ->whereHas('rentTransaction', function ($query) use ($lenderId) {
+                $query->where('is_completed', 'yes')
+                    ->whereHas('product', function ($productQuery) use ($lenderId) {
+                        $productQuery->where('lender_id', $lenderId);
+                    });
+            })
+            ->where('created_at', '>=', $monthStart)
+            ->where('created_at', '<', $nextMonth)
             ->sum('total_price');
         return view('lenders.V_HalRiwayatPenyewaanKT', compact('rentLogs', 'income'));
     }

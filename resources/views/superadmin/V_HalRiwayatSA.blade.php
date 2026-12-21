@@ -68,12 +68,12 @@
 <div class="order">
     <div class="head">
         <h3>Daftar Kelompok Tani</h3>
-        <div class="form-input">
-            <input type="text" id="searchInput" placeholder="Pencarian" />
-            <button type="button" id="searchBtn" class="search-btn">
+        <form method="GET" action="{{ url()->current() }}" class="form-input" role="search">
+            <input type="search" id="searchInput" name="search" value="{{ $search }}" placeholder="Cari nama kelompok tani atau kecamatan" aria-label="Cari kelompok tani" />
+            <button type="submit" id="searchBtn" class="search-btn" aria-label="Cari">
                 <i class="fas fa-search search-icon"></i>
             </button>
-        </div>
+        </form>
     </div>
     <table class="table">
         <thead>
@@ -86,10 +86,10 @@
         <tbody>
             @foreach ($lenders as $item)
             <tr onclick="submitForm('{{ $item->id }}')" style="cursor: pointer;">
-                <td style="text-align:left; padding-left:0.8rem;">{{ $loop->iteration }}</td>
+                <td style="text-align:left; padding-left:0.8rem;">{{ $lenders->firstItem() + $loop->index }}</td>
                 <td style="text-align:left; padding-left:0.8rem;">{{ $item->name }}</td>
                 <td style="text-align:left; padding-left:0.8rem;">{{ $item->village->district->name }}</td>
-                <form id="form_{{ $item->id }}" action="{{ route('HalRiwayatPenyewaanSA()') }}" method="post">
+                <form id="form_{{ $item->id }}" action="{{ route('HalRiwayatPenyewaanSA()') }}" method="GET">
                     @csrf
                     <input type="hidden" name="lender_id" value="{{ $item->id }}">
                 </form>
@@ -97,42 +97,12 @@
             @endforeach
         </tbody>
     </table>
+        @if ($lenders->hasPages())
+        <div class="d-flex justify-content-center mt-3">
+            {{ $lenders->onEachSide(1)->links() }}
+        </div>
+        @endif
 </div>
 @endsection
 
-@section('script')
 
-<script>
-    $(document).ready(function() {
-        function filterRows(searchText) {
-            $('.table tbody tr').each(function() {
-                var lenderName = $(this).find('td:eq(1)').text().toLowerCase();
-                var districtName = $(this).find('td:eq(2)').text().toLowerCase();
-                if (searchText === '' || lenderName.includes(searchText) || districtName.includes(searchText)) {
-                    $(this).show();
-                } else {
-                    $(this).hide();
-                }
-            });
-        }
-        $('#searchBtn').on('click', function() {
-            var searchText = $('#searchInput').val().toLowerCase();
-            filterRows(searchText);
-        });
-        $('#searchInput').on('keydown', function(event) {
-            if (event.key === "Enter") {
-                var searchText = $(this).val().toLowerCase();
-                filterRows(searchText);
-            }
-        });
-        $('#searchInput').on('input', function() {
-            var searchText = $(this).val().toLowerCase();
-            if (searchText === '') {
-                $('.table tbody tr').show();
-            }
-        });
-    });
-
-</script>
-
-@endsection

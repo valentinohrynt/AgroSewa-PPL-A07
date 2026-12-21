@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\EquipmentRequestLog;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class EquipmentRequest extends Model
 {
@@ -66,10 +67,9 @@ class EquipmentRequest extends Model
         parent::boot();
 
         static::creating(function ($equipmentRequest) {
-            $latestRequest = static::latest()->first();
-            $latestNumber = $latestRequest ? intval(substr($latestRequest->equipment_request_number, 2)) : 0;
-            $newNumber = 'PB' . str_pad($latestNumber + 1, 4, '0', STR_PAD_LEFT);
-            $equipmentRequest->equipment_request_number = $newNumber;
+            // Random, database-unique identifiers avoid duplicate sequence values
+            // when two lenders submit proposals concurrently.
+            $equipmentRequest->equipment_request_number ??= 'PB' . Str::ulid();
         });
     }
 }

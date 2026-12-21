@@ -41,7 +41,7 @@
             <tbody>
                 @foreach ($equipmentRequestLogs as $item)
                 <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
-                    <td>{{ $loop->iteration }}</td>
+                    <td>{{ $equipmentRequestLogs->firstItem() + $loop->index }}</td>
                     <td>{{ $item->equipmentRequest->equipment_request_number }}</td>
                     @php
                     $timestamp_created_at = $item->created_at;
@@ -95,6 +95,11 @@
                 @endforeach
             </tbody>
         </table>
+    @if ($equipmentRequestLogs->hasPages())
+    <div class="d-flex justify-content-center mt-3">
+        {{ $equipmentRequestLogs->onEachSide(1)->links() }}
+    </div>
+    @endif
     </div>
 </section>
 @endsection

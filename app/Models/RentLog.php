@@ -16,14 +16,6 @@ class RentLog extends Model
 
     public static function getDataRentLogbyBorrowerId($id)
     {
-        $hasRentLog = RentLog::whereHas('rentTransaction', function ($query) use ($id) {
-            $query->where('borrower_id', $id);
-        })->exists();
-
-        if (!$hasRentLog) {
-            return collect();
-        }
-
         $DataRentLogbyBorrowerId = static::with(['rentTransaction.product'])
             ->whereHas('rentTransaction', function ($query) use ($id) {
                 $query->where('borrower_id', $id)
@@ -33,14 +25,15 @@ class RentLog extends Model
                     });
             })
             ->orderByDesc('actual_return_date')
-            ->get();
+            ->paginate(25)
+            ->withQueryString();
 
         return $DataRentLogbyBorrowerId;
     }
 
     public static function getDataRentLogbyLenderId($id)
     {
-        $DataRentLogbyLenderId = static::with(['rentTransaction.product', 'rentTransaction.borrower'])
+        $DataRentLogbyLenderId = static::with(['rentTransaction.product', 'rentTransaction.borrower.village.district'])
             ->whereHas('rentTransaction.product', function ($query) use ($id) {
                 $query->where('lender_id', $id);
             })
@@ -48,7 +41,8 @@ class RentLog extends Model
                 $query->where('is_completed', 'yes')->orWhere('is_completed', 'cancelled');
             })
             ->orderByDesc('actual_return_date')
-            ->get();
+            ->paginate(25)
+            ->withQueryString();
 
         return $DataRentLogbyLenderId;
     }

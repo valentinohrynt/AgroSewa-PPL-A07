@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Foundation\Auth\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,7 +27,6 @@ class Lender extends Model
     {
         return $this->hasMany(Product::class, 'lender_id');
     }
-    use HasFactory;
     public function borrowers()
     {
         return $this->hasMany(Borrower::class, 'lender_id');
@@ -50,21 +48,29 @@ class Lender extends Model
 
     public static function getDataLenderbyEquipmentRequestData()
     {
-        $DataLenderbyEquipmentRequestData = static::whereHas('equipmentRequests', function ($query) {
-            $query->where('is_approved', 'process');
-        })->get();
+        $DataLenderbyEquipmentRequestData = static::with(['village.district'])
+            ->whereHas('equipmentRequests', function ($query) {
+                $query->where('is_approved', 'process');
+            })->get();
         return $DataLenderbyEquipmentRequestData;
         
     }
 
-    public static function putDataLender($id, $nik, $phone, $street)
+    public static function putDataLender($id, $nik, $phone, $street, $village_id = null)
     {
-        $lender = static::find($id);
-        $lender->update([
+        $lender = static::findOrFail($id);
+
+        $data = [
             'nik' => $nik,
             'phone' => $phone,
             'street' => $street,
-        ]);
+        ];
+
+        if ($village_id !== null) {
+            $data['village_id'] = $village_id;
+        }
+
+        $lender->update($data);
     }
     public static function postDataLender($name, $nik, $phone, $street, $village_id, $user_id)
     {
@@ -86,7 +92,7 @@ class Lender extends Model
     }
     public static function getAllDataLender()
     {
-        $AllDataLender = static::all();
+        $AllDataLender = static::with(['village.district'])->get();
         return $AllDataLender;
     }
     use HasFactory;

@@ -4,20 +4,33 @@ namespace App\Http\Controllers;
 
 use App\Models\Lender;
 use App\Models\Product;
-use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class C_HalDataAlatKT extends Controller
 {
-    public function setHalDataAlatKT()
+    public function setHalDataAlatKT(Request $request)
     {
-        // Alur diawali dengan mengambil data user yang sedang login
-        $user = Auth::user(); //mengambil data user yang sedang login
-        $userId = $user->id; //mengambil id user yang sedang login
-        $lender = Lender::getDataLenderbyUserId($userId); //mengambil data lender berdasarkan id user yang sedang login
-        $lenderId = $lender->id; //mengambil id lender yang sedang login
-        $products = Product::getDataProductsbyLenderId($lenderId); //mengambil data products berdasarkan id lender yang sedang login
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['search'] ?? '');
 
-        return view('lenders.V_HalDataAlatKT', ['products' => $products]); //return halaman V_HalDataAlatKT dan $product agar dapat digunakan pada view
+        $lender = Lender::getDataLenderbyUserId(Auth::id());
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
+
+        $products = Product::query()
+            ->where('lender_id', $lender->id)
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($filter) use ($search): void {
+                    $filter->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('product_code', 'like', '%' . $search . '%');
+                });
+            })
+            ->orderBy('name')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('lenders.V_HalDataAlatKT', compact('products', 'search'));
     }
 }

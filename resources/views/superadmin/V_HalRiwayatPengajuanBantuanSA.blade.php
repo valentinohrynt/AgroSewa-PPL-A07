@@ -15,7 +15,7 @@
         </li>
         <i class="fas fa-chevron-right"></i>
         <li>
-            <form id="form_{{ $lender->id }}" action="{{ route('HalRiwayatPenyewaanSA()') }}" method="post">
+            <form id="form_{{ $lender->id }}" action="{{ route('HalRiwayatPenyewaanSA()') }}" method="GET">
                 @csrf
                 <input type="hidden" name="lender_id" value="{{ $lender->id }}">
                 <a onclick="submitForm('{{ $lender->id }}')" style="cursor:pointer;">Riwayat Penyewaan {{$lender->name}}</a>
@@ -76,7 +76,7 @@
 
 @section('content-box-info')
 <div class="box-info" style="display:flex; justify-content: flex-start;">
-    <form id="form_{{ $lender->id }}" action="{{ route('HalRiwayatPenyewaanSA()') }}" method="post">
+    <form id="form_{{ $lender->id }}" action="{{ route('HalRiwayatPenyewaanSA()') }}" method="GET">
         @csrf
         <input type="hidden" name="lender_id" value="{{ $lender->id }}">
         <button class="btn btn-info" onclick="submitForm('{{ $lender->id }}')" style="width: 10rem;"><i class="fa fa-arrow-left"></i> Kembali</button>
@@ -106,10 +106,10 @@
             </tr>
         </thead>
         <tbody>
-            @if ($equipmentRequestLogs -> isNotEmpty())
+            @if ($equipmentRequestLogs->count() > 0)
             @foreach ($equipmentRequestLogs as $item)
             <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $equipmentRequestLogs->firstItem() + $loop->index }}</td>
                 <td>{{ $item->equipmentRequest->equipment_request_number }}</td>
                 @php
                 $timestamp_created_at = $item->created_at;
@@ -167,6 +167,11 @@
             @endif
         </tbody>
     </table>
+    @if ($equipmentRequestLogs->hasPages())
+    <div class="d-flex justify-content-center mt-3">
+        {{ $equipmentRequestLogs->onEachSide(1)->links() }}
+    </div>
+    @endif
 </div>
 @endsection
 

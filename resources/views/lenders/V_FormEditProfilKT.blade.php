@@ -58,15 +58,22 @@
                             <h6>Nama</h6>
                             <p class="designation"><input class="form-control" type="text" value="{{$lender->name}}" disabled></p>
                             <h6>NIK</h6>
-                            <p class="designation"><input name="nik" class="form-control" type="number" value="{{old('nik',$lender->nik)}}"></p>
+                            <p class="designation"><input name="nik" class="form-control" type="text" inputmode="numeric" maxlength="20" value="{{old('nik',$lender->nik)}}"></p>
                             <h6>Nomor Telepon</h6>
                             <p class="designation"><input name="phone" class="form-control" type="tel" value="{{old('phone',$lender->phone)}}"></p>
                             <h6>Alamat Email</h6>
                             <p class="designation"><input name="email" class="form-control" type="email" value="{{old('email',$user->email)}}"></p>
                             <h6>Alamat</h6>
                             <p class="designation"><input name="street" class="form-control" type="text" value="{{old('street',$lender->street)}}"></p>
-                            <p class="designation"><input type="text" class="form-control" value="{{$lender->village->district->name}}" disabled></p>
-                            <p class="designation"><input type="text" class="form-control" value="{{$lender->village->name}}" disabled></p>
+                            <p class="designation">
+                                <select name="village_id" id="village" class="form-select form-control" required>
+                                    @foreach($villages as $village)
+                                    <option value="{{ $village->id }}" @if(old('village_id', $lender->village_id) == $village->id) selected @endif>
+                                        {{ $village->name }} — {{ $village->district->name }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                            </p>
                         </div>
                     </div>
                 </div>

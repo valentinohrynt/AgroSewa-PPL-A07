@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBorrowerAccountRequest;
 use App\Models\User;
 use App\Models\Lender;
 use App\Models\Village;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Auth\Events\PasswordReset;
 
 class AuthController extends Controller
@@ -35,23 +37,34 @@ class AuthController extends Controller
             'password' => ['required'],
         ]); //mengecek username dan password yang diinputkan oleh user (yang ini cek null / tidak null, karena kriteria nya 'required')
 
-        if (Auth::attempt($credentials)) { // ini untuk cek kredensial login sesuai tidak dengan yang di database
-            if (Auth::user()->status == 'inactive') { // perkondisian jika status user inactive
-                return redirect('blocked'); // maka redirect ke route bernama blocked
-            } else { // jika status user active
-                if (Auth::user()->role_id == 1) { // cek role_id, jika role_id nya 1 (SuperAdmin)
-                    return redirect('DashboardSA'); // redirect ke route DashboardSA
-                }
-                if (Auth::user()->role_id == 2) { // cek role_id, jika role_id nya 2 (Pemerintah)
-                    return redirect('DashboardPemerintah'); // redirect ke route DashboardPemerintah
-                }
-                if (Auth::user()->role_id == 3) { // cek role_id, jika role_id nya 3 (Petani)
-                    return redirect('HomepagePetani'); // redirect ke route HomepagePetani
-                }
-                if (Auth::user()->role_id == 4) { // cek role_id, jika role_id nya 4 (Kelompok Tani)
-                    return redirect('HomepageKT'); // redirect ke route HomepageKT
-                }
+        if (Auth::attempt($credentials)) {
+            $user = Auth::user();
+
+            if ($user->status === 'inactive') {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login')->with('error', 'Akun anda sedang di nonaktifkan, silahkan hubungi admin');
             }
+
+            $request->session()->regenerate();
+
+            $dashboard = match ((int) $user->role_id) {
+                1 => 'DashboardSA',
+                2 => 'DashboardPemerintah',
+                3 => 'HomepagePetani',
+                4 => 'HomepageKT',
+                default => null,
+            };
+
+            if ($dashboard !== null) {
+                return redirect($dashboard);
+            }
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
         }
         Session::flash('status', 'failed'); // jika kredensial login tidak sesuai
         Session::flash('message', 'Username atau Password salah, silahkan ulangi kembali'); // set kirim atau show messagenya
@@ -82,48 +95,18 @@ class AuthController extends Controller
         return view("V_Register", compact("districts", "villages", "lenders")); //mengembalikan ke halaman register
     }
 
-    public function registerProcess(Request $request) //untuk proses register
+    public function registerProcess(StoreBorrowerAccountRequest $request)
     {
-        $messages = [ // mengatur pesan error saat validasi
-            'password.required' => 'Kata Sandi harus diisi.',
-            'phone.required' => 'Nomor telepon harus diisi.',
-            'street.required' => 'Nama Jalan harus diisi.',
-            'nik.required' => 'NIK harus diisi',
-            'lender_id.required' => 'Nama Kelompok Tani harus diisi',
-            'village_id.required' => 'Desa harus diisi',
-            'land_area.required' => 'Luas tanah harus diisi',
-            'land_area.numeric' => 'Luas tanah harus berupa angka',
-            'name.required' => 'Nama harus diisi',
-            'username.required' => 'Username harus diisi',
-            'email.required' => 'Email harus diisi',
-            'nik.unique' => 'NIK sudah terdaftar, silahkan gunakan NIK lain',
-            'username.unique' => 'Username sudah terdaftar, silahkan gunakan username lain',
-            'email.unique' => 'Email sudah terdaftar, silahkan gunakan email lain',
-        ];
+        $validated = $request->validated();
 
-        $validated = $request->validate([ // validasi atau cek inputan user
-            'username' => 'required|unique:users|max:255',
-            'password' => 'required|min:8|confirmed',
-            'name' => 'required',
-            'phone' => 'required|numeric',
-            'email' => 'required|unique:users|max:255',
-            'nik' => 'required|unique:borrowers|max:255',
-            'street' => 'required',
-            'land_area' => 'required|numeric',
-            'lender_id' => 'required',
-            'village_id' => 'required',
-        ], $messages);
-
-        $request->password = Hash::make($request->password); //enkripsi password
-        $user = User::create( //membuat user dengan inputan user berupa array/list berisi username, password, dan email
-            [
-                'username' => $validated['username'], 
+        DB::transaction(function () use ($validated): void {
+            $user = User::create([
+                'username' => $validated['username'],
                 'password' => $validated['password'],
                 'email' => $validated['email'],
-            ]
-        );
-        Borrower::create( // membuat data petani baru dengan inputan user berupa array/list berisi name, phone, nik, street, land_area, village_id, user_id, dan lender_id
-            [
+            ]);
+
+            Borrower::create([
                 'name' => $validated['name'],
                 'phone' => $validated['phone'],
                 'nik' => $validated['nik'],
@@ -132,11 +115,12 @@ class AuthController extends Controller
                 'village_id' => $validated['village_id'],
                 'user_id' => $user->id,
                 'lender_id' => $validated['lender_id'],
-            ]
-        );
-        Session::flash('status', 'success'); // menampilkan pesan success
-        Session::flash('message', 'Registrasi berhasil, silahkan login.'); // set pesan ketika sukses register
-        return redirect('login'); // kembali ke halaman login
+            ]);
+        }, 3);
+
+        return redirect('login')
+            ->with('status', 'success')
+            ->with('message', 'Registrasi berhasil, silakan login.');
     }
 
     public function forgotPassword() //untuk menampilkan halaman lupa password

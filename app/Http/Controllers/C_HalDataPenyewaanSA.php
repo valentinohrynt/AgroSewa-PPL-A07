@@ -3,22 +3,45 @@
 namespace App\Http\Controllers;
 
 use App\Models\Lender;
-use App\Models\Product;
-use Illuminate\Http\Request;
 use App\Models\RentTransaction;
-use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 
 class C_HalDataPenyewaanSA extends Controller
 {
-    public function setHalDataPenyewaanSA(Request $request) // fungsi ini berguna untuk set halaman data penyewaan oleh superadmin
+    public function setHalDataPenyewaanSA(Request $request)
     {
-        $lender_id = $request->input('lender_id'); // mengambil lender_id dari input (dalam konteks ini input type hidden di view)
-        $lender = Lender::getDataLenderbyId($lender_id); // mengambil data lender berdasarkan id
-        $product = Product::getDataProductsbyLenderId($lender_id); // mengambil data product berdasarkan id
-        $productIds = $product->pluck('id'); // mengambil id - id dari product
-    
-        $rentTransactions = RentTransaction::getDataRentTransactionbyProductIds($productIds); // mengambil data penyewaan berdasarkan id - id product
-    
-        return view('superadmin.V_HalDataPenyewaanSA', compact('rentTransactions', 'lender')); // mengembalikan view V_HalDataPenyewaanSA beserta data penyewaan dan data lender
+        $validated = $request->validate([
+            'lender_id' => ['required', 'integer', 'exists:lenders,id'],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+
+        $lender = Lender::getDataLenderbyId((int) $validated['lender_id']);
+
+        $rentTransactions = RentTransaction::query()
+            ->with(['product', 'borrower.village.district'])
+            ->where('is_completed', 'no')
+            ->whereHas('product', function ($query) use ($lender): void {
+                $query->where('lender_id', $lender->id);
+            })
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($filter) use ($search): void {
+                    $filter->where('transaction_number', 'like', '%' . $search . '%')
+                        ->orWhereHas('product', function ($productQuery) use ($search): void {
+                            $productQuery->where('name', 'like', '%' . $search . '%');
+                        })
+                        ->orWhereHas('borrower', function ($borrowerQuery) use ($search): void {
+                            $borrowerQuery->where('name', 'like', '%' . $search . '%');
+                        });
+                });
+            })
+            ->orderByDesc('created_at')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view(
+            'superadmin.V_HalDataPenyewaanSA',
+            compact('rentTransactions', 'lender', 'search')
+        );
     }
 }

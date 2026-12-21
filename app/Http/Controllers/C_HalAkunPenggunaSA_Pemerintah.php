@@ -7,17 +7,37 @@ use Illuminate\Http\Request;
 
 class C_HalAkunPenggunaSA_Pemerintah extends Controller
 {
-    public function setHalAkunPenggunaSA_Pemerintah() // fungsi ini digunakan untuk set halaman hal akun pengguna pemerintah superadmin
+    public function setHalAkunPenggunaSA_Pemerintah(Request $request)
     {
-        $government = Government::getAllDataGovernment(); // mengambil semua data pemerintah
-        return view('superadmin.V_HalAkunPenggunaSA_Pemerintah', ['government' => $government]); // return halaman V_HalAkunPenggunaSA_Pemerintah dan $government agar dapat digunakan pada view
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+
+        $government = Government::query()
+            ->with('village.district')
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($filter) use ($search): void {
+                    $filter->where('name', 'like', '%' . $search . '%')
+                        ->orWhereHas('village.district', function ($districtQuery) use ($search): void {
+                            $districtQuery->where('name', 'like', '%' . $search . '%');
+                        });
+                });
+            })
+            ->orderBy('name')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('superadmin.V_HalAkunPenggunaSA_Pemerintah', compact('government', 'search'));
     }
-    public function HalDataAkunPenggunaSA_Pemerintah($government_id) // fungsi ini digunakan untuk redirect/pindah ke halaman data akun pengguna pemerintah
+
+    public function HalDataAkunPenggunaSA_Pemerintah($government_id)
     {
-        return redirect()->route('HalDataAkunPenggunaSA_Pemerintah', ['government_id' => $government_id]); // redirect ke halaman HalDataAkunPenggunaSA_Pemerintah
+        return redirect()->route('HalDataAkunPenggunaSA_Pemerintah', ['government_id' => $government_id]);
     }
-    public function TambahAkunPemerintah() // fungsi ini digunakan untuk redirect ke halaman tambah akun pemerintah 
+
+    public function TambahAkunPemerintah()
     {
-        return redirect()->route('TambahAkunPemerintah'); // redirect ke halaman TambahAkunPemerintah
+        return redirect()->route('TambahAkunPemerintah');
     }
 }

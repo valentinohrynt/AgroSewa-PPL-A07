@@ -74,12 +74,12 @@
 <div class="order">
     <div class="head">
         <h3>Daftar Pengajuan Bantuan</h3>
-        <div class="form-input">
-            <input type="text" id="searchInput" placeholder="Pencarian" />
-            <button type="button" id="searchBtn" class="search-btn">
+        <form method="GET" action="{{ url()->current() }}" class="form-input" role="search">
+            <input type="search" id="searchInput" name="search" value="{{ $search }}" placeholder="Cari nomor pengajuan atau kategori alat" aria-label="Cari pengajuan">
+            <button type="submit" id="searchBtn" class="search-btn" aria-label="Cari">
                 <i class="fas fa-search search-icon"></i>
             </button>
-        </div>
+        </form>
     </div>
     <table class="table">
         <thead>
@@ -95,7 +95,7 @@
         <tbody>
             @foreach ($equipmentRequest as $item)
             <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $equipmentRequest->firstItem() + $loop->index }}</td>
                 <td>{{ $item->equipment_request_number }}</td>
                 @php
                 $timestamp_created_at = $item->created_at;
@@ -181,6 +181,11 @@
             @endforeach
         </tbody>
     </table>
+    @if ($equipmentRequest->hasPages())
+    <div class="d-flex justify-content-center mt-3">
+        {{ $equipmentRequest->onEachSide(1)->links() }}
+    </div>
+    @endif
 </div>
 @endsection
 
@@ -190,29 +195,6 @@
 
     @section('script')
     <script>
-        $(document).ready(function() {
-            function filterRows(searchText) {
-                $('.table tbody tr').each(function() {
-                    var lenderName = $(this).find('td:eq(3)').text().toLowerCase();
-                    var productCategory = $(this).find('td:eq(4)').text().toLowerCase();
-                    if (searchText === '' || lenderName.includes(searchText) || productCategory.includes(searchText)) {
-                        $(this).show();
-                    } else {
-                        $(this).hide();
-                    }
-                });
-            }
-            $('#searchBtn').on('click', function() {
-                var searchText = $('#searchInput').val().toLowerCase();
-                filterRows(searchText);
-            });
-            $('#searchInput').on('input', function() {
-                var searchText = $(this).val().toLowerCase();
-                if (searchText === '') {
-                    $('.table tbody tr').show();
-                }
-            });
-        });
         $(document).ready(function() {
             function checkEquipmentRequest() {
                 $.ajax({

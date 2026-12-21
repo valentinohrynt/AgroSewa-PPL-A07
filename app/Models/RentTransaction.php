@@ -16,6 +16,7 @@ class RentTransaction extends Model
         'transaction_number',
         'rent_date',
         'return_date',
+        'daily_price',
         'is_completed',
         'created_at',
         'updated_at'
@@ -43,13 +44,14 @@ class RentTransaction extends Model
         return $AllDataRentTransaction;
     }
 
-    public static function postDataRentTransaction($borrower_id, $product_id, $rentDate, $returnDate)
+    public static function postDataRentTransaction($borrower_id, $product_id, $rentDate, $returnDate, $dailyPrice)
     {
         return static::create([
             'borrower_id' => $borrower_id,
             'product_id' => $product_id,
             'rent_date' => $rentDate,
-            'return_date' => $returnDate
+            'return_date' => $returnDate,
+            'daily_price' => $dailyPrice
         ]);
         
     }
@@ -94,7 +96,7 @@ class RentTransaction extends Model
 
     public static function getDataRentTransactionbyBorrowerId($id)
     {
-        $DataRentTransactionbyBorrower = static::where('borrower_id', $id)->where('is_completed', 'no')->get();
+        $DataRentTransactionbyBorrower = static::with('product')->where('borrower_id', $id)->where('is_completed', 'no')->get();
         return $DataRentTransactionbyBorrower;
     }
 
@@ -106,7 +108,7 @@ class RentTransaction extends Model
 
     public static function getDataRentTransactionbyProductIds($ids)
     {
-        $DataRentTransactionbyProductIds = static::with('product', 'borrower')->whereIn('product_id', $ids)->where('is_completed', 'no')->get();
+        $DataRentTransactionbyProductIds = static::with(['product', 'borrower.village.district'])->whereIn('product_id', $ids)->where('is_completed', 'no')->get();
         return $DataRentTransactionbyProductIds;
     }
 

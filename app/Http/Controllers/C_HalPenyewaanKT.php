@@ -2,94 +2,81 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
 use App\Models\Lender;
-use App\Models\Product;
-use App\Models\RentLog;
-use Illuminate\Http\Request;
 use App\Models\RentTransaction;
-use App\Http\Controllers\Controller;
+use App\Services\RentalService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Contracts\Encryption\DecryptException;
 
 class C_HalPenyewaanKT extends Controller
 {
-    public function setHalPenyewaanKT()
+    public function setHalPenyewaanKT(Request $request)
     {
-        $user = Auth::user();
-        $userId = $user->id;
-        $lender = Lender::getDataLenderbyUserId($userId);
-        $lenderId = $lender->id;
-        $product = Product::getDataProductsbyLenderId($lenderId);
-        $productIds = $product->pluck('id');
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+        $lender = Lender::getDataLenderbyUserId(Auth::id());
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
-        $rentTransactions = RentTransaction::getDataRentTransactionbyProductIds($productIds);
+        $rentTransactions = RentTransaction::query()
+            ->with(['product', 'borrower.village.district'])
+            ->where('is_completed', 'no')
+            ->whereHas('product', function ($query) use ($lender): void {
+                $query->where('lender_id', $lender->id);
+            })
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($filter) use ($search): void {
+                    $filter->where('transaction_number', 'like', '%' . $search . '%')
+                        ->orWhereHas('product', function ($productQuery) use ($search): void {
+                            $productQuery->where('name', 'like', '%' . $search . '%');
+                        })
+                        ->orWhereHas('borrower', function ($borrowerQuery) use ($search): void {
+                            $borrowerQuery->where('name', 'like', '%' . $search . '%');
+                        });
+                });
+            })
+            ->orderByDesc('created_at')
+            ->paginate(25)
+            ->withQueryString();
 
-        return view('lenders.V_HalPenyewaanKT', ['rentTransactions' => $rentTransactions]);
+        return view('lenders.V_HalPenyewaanKT', compact('rentTransactions', 'search'));
     }
 
-    public function SelesaiPenyewaan(Request $request, $id)
-    {
-        $rentTransactionId = $id;
-        $currentTime = Carbon::now();
-        $rentTransaction = RentTransaction::getDataRentTransactionbyId($rentTransactionId);
+    public function SelesaiPenyewaan(
+        Request $request,
+        $id,
+        RentalService $rentalService
+    ) {
+        $lender = Lender::getDataLenderbyUserId(Auth::id());
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
-        $request->validate([
-            'total_price' => 'required',
-        ]);
+        $transaction = RentTransaction::query()
+            ->with('product')
+            ->findOrFail($id);
+        $this->authorize('completeByLender', $transaction);
 
-        try {
-            $decryptedTotalPrice = Crypt::decrypt($request->total_price);
-        } catch (DecryptException $e) {
-            return back()->with('error', 'Terjadi kesalahan, silahkan coba kembali');
-        }
+        $rentalService->completeByLender($lender, (int) $id);
 
-        $totalPrice = $decryptedTotalPrice;
-        $landArea = $request->input('land_area');
-        $actualReturnDate = $currentTime;
-
-        RentTransaction::patchStatusRentTransactiontoYes($rentTransactionId);
-
-        $product = Product::getDataProductsbyRentTransaction($rentTransaction);
-        $productId = $product->id;
-        $utilization = $product->utilization + $landArea;
-        Product::patchStatusProductstoNo($productId, $utilization);
-
-        RentLog::postDataRentLog($rentTransactionId, $totalPrice, $actualReturnDate);
-
-        return redirect('HalPenyewaanKT')->with('success', 'Penyewaan berhasil diselesaikan!');
+        return redirect('HalPenyewaanKT')->with('success', 'Penyewaan berhasil diselesaikan.');
     }
 
-    public function BatalPenyewaan(Request $request, $id)
-    {
-        $rentTransactionId = $id;
-        $currentTime = Carbon::now();
-        $rentTransaction = RentTransaction::getDataRentTransactionbyId($rentTransactionId);
+    public function BatalPenyewaan(
+        Request $request,
+        $id,
+        RentalService $rentalService
+    ) {
+        $lender = Lender::getDataLenderbyUserId(Auth::id());
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
-        $request->validate([
-            'total_price' => 'required',
-        ]);
+        $transaction = RentTransaction::query()
+            ->with('product')
+            ->findOrFail($id);
+        $this->authorize('cancelByLender', $transaction);
 
-        try {
-            $decryptedTotalPrice = Crypt::decrypt($request->total_price);
-        } catch (DecryptException $e) {
-            return back()->with('error', 'Terjadi kesalahan, silahkan coba kembali');
-        }
+        $rentalService->cancelByLender($lender, (int) $id);
 
-        $totalPrice = $decryptedTotalPrice;
-        $actualReturnDate = $currentTime;
-
-        RentTransaction::patchStatusRentTransactiontoCancelled($rentTransactionId);
-
-        $product = Product::getDataProductsbyRentTransaction($rentTransaction);
-        $productId = $product->id;
-        $utilization = $product->utilization + 0;
-        Product::patchStatusProductstoNo($productId, $utilization);
-
-        RentLog::postDataRentLog($rentTransactionId, $totalPrice, $actualReturnDate);
-
-        return redirect('HalPenyewaanKT')->with('success', 'Penyewaan berhasil dibatalkan!');
+        return redirect('HalPenyewaanKT')->with('success', 'Penyewaan berhasil dibatalkan.');
     }
 
     public function DataAlatKT()

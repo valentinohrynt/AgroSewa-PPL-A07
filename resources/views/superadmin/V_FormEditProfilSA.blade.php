@@ -99,7 +99,7 @@
                 </div>
                 <div class="profil">
                     <h4>Alamat</h4>
-                    <select name="district_id" id="district" class="">
+                    <select name="district_id" id="district" class="" required
                         @foreach($districts as $district)
                         <option value="{{ $district->id }}" @if(old('district_id', $superadmin->village->district->id) == $district->id) selected @endif>{{ $district->name }}</option>
                         @endforeach
@@ -107,12 +107,12 @@
                     @php
                     $selectedVillageId = old('village_id', $superadmin->village_id);
                     @endphp
-                    <select name="village_id" id="village" style="cursor: not-allowed;" disabled>
+                    <select name="village_id" id="village" required>
                         @foreach ($villages as $village)
                         <option value="{{ $village->id }}" data-district="{{ $village->district_id }}" @if($selectedVillageId==$village->id) selected @endif>{{ $village->name }}</option>
                         @endforeach
                     </select>
-                    <input type="text" name="street" value="{{ old('address', $superadmin->street) }}">
+                    <input type="text" name="street" value="{{ old('street', $superadmin->street) }}">
                 </div>
             </span>
         </li>
@@ -151,3 +151,32 @@
     </div>
 </form>
 @endsection
+
+@section('script')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const district = document.getElementById('district');
+    const village = document.getElementById('village');
+
+    if (!district || !village) return;
+
+    function filterVillages() {
+        const districtId = district.value;
+        const options = Array.from(village.options);
+
+        options.forEach(option => {
+            option.hidden = option.dataset.district !== districtId;
+        });
+
+        const current = village.selectedOptions[0];
+        if (!current || current.hidden) {
+            village.value = options.find(option => !option.hidden)?.value ?? '';
+        }
+    }
+
+    district.addEventListener('change', filterVillages);
+    filterVillages();
+});
+</script>
+@endsection
+

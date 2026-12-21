@@ -59,17 +59,16 @@ Route::get('/', function () {
 
 Route::middleware('only_guest')->group(function () {
     Route::get('login', [AuthController::class, 'login'])->name('login');
-    Route::post('login', [AuthController::class, 'authenticating']);
+    Route::post('login', [AuthController::class, 'authenticating'])->middleware('throttle:5,1');
 
-    Route::get('register', [AuthController::class, 'register'])->name('register');
-    Route::post('register', [AuthController::class, 'registerProcess']);
     Route::get('register', [AuthController::class, 'showDistrictsandVillages'])->name('register');
+    Route::post('register', [AuthController::class, 'registerProcess'])->middleware('throttle:3,1');
 
     Route::get('forgot-password', [AuthController::class, 'forgotPassword'])->name('password.request');
-    Route::post('forgot-password', [AuthController::class, 'forgotPasswordProcess'])->name('password.email');
+    Route::post('forgot-password', [AuthController::class, 'forgotPasswordProcess'])->middleware('throttle:3,1')->name('password.email');
 
     Route::get('/reset-password/{token}', [AuthController::class, 'resetPassword'])->name('password.reset');
-    Route::post('/reset-password', [AuthController::class, 'resetPasswordProcess'])->name('password.update');
+    Route::post('/reset-password', [AuthController::class, 'resetPasswordProcess'])->middleware('throttle:5,1')->name('password.update');
 });
 
 // Route::get('/email/verify', function () {
@@ -114,11 +113,15 @@ Route::middleware('auth')->group(function () {
 
         Route::get('HalPenyewaanSA', [C_HalPenyewaanSA::class, 'setHalPenyewaanSA']);
         Route::post('HalPenyewaanSA/HalDataPenyewaanSA', [C_HalDataPenyewaanSA::class, 'setHalDataPenyewaanSA'])->name('HalDataPenyewaanSA');
+        Route::get('HalPenyewaanSA/HalDataPenyewaanSA', [C_HalDataPenyewaanSA::class, 'setHalDataPenyewaanSA']);
         Route::post('HalPenyewaanSA/HalDataPenyewaanSA/HalDataAlatSA', [C_HalDataAlatSA::class, 'setHalDataAlatSA'])->name('HalDataAlatSA');
+        Route::get('HalPenyewaanSA/HalDataPenyewaanSA/HalDataAlatSA', [C_HalDataAlatSA::class, 'setHalDataAlatSA']);
 
         Route::get('HalRiwayatSA', [C_HalRiwayatSA::class, 'setHalRiwayatSA']);
         Route::post('HalRiwayatSA/HalRiwayatPenyewaanSA', [C_HalRiwayatPenyewaanSA::class, 'setHalRiwayatPenyewaanSA'])->name('HalRiwayatPenyewaanSA()');
+        Route::get('HalRiwayatSA/HalRiwayatPenyewaanSA', [C_HalRiwayatPenyewaanSA::class, 'setHalRiwayatPenyewaanSA']);
         Route::post('HalRiwayatSA/HalRiwayatPenyewaanSA/HalRiwayatPengajuanBantuanSA', [C_HalRiwayatPengajuanBantuanSA::class, 'setHalRiwayatPengajuanBantuanSA'])->name('HalRiwayatPengajuanBantuanSA()');
+        Route::get('HalRiwayatSA/HalRiwayatPenyewaanSA/HalRiwayatPengajuanBantuanSA', [C_HalRiwayatPengajuanBantuanSA::class, 'setHalRiwayatPengajuanBantuanSA']);
 
         Route::get('HalProfilSA', [C_HalProfilSA::class, 'setHalProfilSA']);
         Route::get('loading/HalProfilSA/FormEditProfilSA', [C_HalProfilSA::class, 'FormEditProfilSA'])->name('EditProfilSA()');
@@ -166,7 +169,9 @@ Route::middleware('auth')->group(function () {
 
         Route::get('HalRiwayatPemerintah', [C_HalRiwayatPemerintah::class, 'setHalRiwayatPemerintah']);
         Route::post('HalRiwayatPemerintah/HalRiwayatPenyewaanPemerintah', [C_HalRiwayatPenyewaanPemerintah::class, 'setHalRiwayatPenyewaanPemerintah'])->name('HalRiwayatPenyewaanPemerintah()');
+        Route::get('HalRiwayatPemerintah/HalRiwayatPenyewaanPemerintah', [C_HalRiwayatPenyewaanPemerintah::class, 'setHalRiwayatPenyewaanPemerintah']);
         Route::post('HalRiwayatPemerintah/HalRiwayatPenyewaanPemerintah/HalRiwayatPengajuanBantuanPemerintah', [C_HalRiwayatPengajuanBantuanPemerintah::class, 'setHalRiwayatPengajuanBantuanPemerintah'])->name('HalRiwayatPengajuanBantuanPemerintah()');
+        Route::get('HalRiwayatPemerintah/HalRiwayatPenyewaanPemerintah/HalRiwayatPengajuanBantuanPemerintah', [C_HalRiwayatPengajuanBantuanPemerintah::class, 'setHalRiwayatPengajuanBantuanPemerintah']);
 
         Route::get('HalProfilPemerintah', [C_HalProfilPemerintah::class, 'setHalProfilPemerintah']);
         Route::get('loading/HalProfilPemerintah/FormEditProfilPemerintah', [C_HalProfilPemerintah::class, 'FormEditProfilPemerintah'])->name('EditProfilPemerintah()');
@@ -179,7 +184,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/loading/HalAkunKelompokTaniPemerintah/FormEditAkunKelompokTaniPemerintah/{lender_id}', [C_HalAkunKelompokTaniPemerintah::class, 'EditAkunKelompokTaniPemerintah'])->name('EditAkunKelompokTaniPemerintah()');
         Route::get('HalAkunKelompokTaniPemerintah/FormEditAkunKelompokTaniPemerintah/{lender_id}', [C_FormEditAkunKelompokTaniPemerintah::class, 'setFormEditAkunKelompokTaniPemerintah'])->name('EditAkunKelompokTaniPemerintah');
-        Route::get('HalAkunKelompokTaniPemerintah/FormEditAkunKelompokTaniPemerintah/SimpanEditAkunKelompokTani/{lender_id}', [C_FormEditAkunKelompokTaniPemerintah::class, 'SimpanEditAkunKelompokTani'])->name('SimpanEditAkunKelompokTani()');
+        Route::put('HalAkunKelompokTaniPemerintah/FormEditAkunKelompokTaniPemerintah/SimpanEditAkunKelompokTani/{lender_id}', [C_FormEditAkunKelompokTaniPemerintah::class, 'SimpanEditAkunKelompokTani'])->name('SimpanEditAkunKelompokTani()');
 
         Route::get('/loading/HalAkunKelompokTaniPemerintah/FormTambahAkunKelompokTaniPemerintah', [C_HalAkunKelompokTaniPemerintah::class, 'TambahAkunKelompokTaniPemerintah'])->name('TambahAkunKelompokTaniPemerintah()');
         Route::get('HalAkunKelompokTaniPemerintah/FormTambahAkunKelompokTaniPemerintah', [C_FormTambahAkunKelompokTaniPemerintah::class, 'setFormTambahAkunKelompokTaniPemerintah'])->name('TambahAkunKelompokTaniPemerintah');
@@ -226,8 +231,8 @@ Route::middleware('auth')->group(function () {
         // POKTAN / LENDER END
     });
 
-    Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/blocked', [AuthController::class, 'blocked'])->name('blocked');
 });
 
-Route::get('/checkEquipmentRequestData', [C_CheckEquipmentRequest::class, 'check'])->name('checkEquipmentRequest()');
+Route::get('/checkEquipmentRequestData', [C_CheckEquipmentRequest::class, 'check'])->name('checkEquipmentRequest()')->middleware(['auth', 'only_government']);

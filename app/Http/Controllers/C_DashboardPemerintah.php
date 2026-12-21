@@ -11,10 +11,14 @@ class C_DashboardPemerintah extends Controller
 {
     public function setDashboardPemerintah() // set dashboard pemerintah
     {
-        $countofApply = EquipmentRequest::getDataEquipmentRequest()->count(); // menghitung semua equipment request yang sedang diproses
-        $countofDoneApply = EquipmentRequestLog::getDataEquipmentRequestLog()->count(); // menghitung semua equipment request log (riwayat)
-        $countofBorrowers = Borrower::getAllDataBorrower()->count(); // menghitung semua borrower
-        $countofLenders = Lender::getAllDataLender()->count(); // menghitung semua lender
+        $countofApply = EquipmentRequest::query()->where('is_approved', 'process')->count();
+        $countofDoneApply = EquipmentRequestLog::query()
+            ->whereHas('equipmentRequest', function ($query) {
+                $query->whereIn('is_approved', ['accepted', 'rejected']);
+            })
+            ->count();
+        $countofBorrowers = Borrower::query()->count();
+        $countofLenders = Lender::query()->count();
 
         return view('government.V_DashboardPemerintah', compact('countofApply', 'countofDoneApply', 'countofBorrowers', 'countofLenders')); // mengembalikan view bersama dengan data - data di atas
     }

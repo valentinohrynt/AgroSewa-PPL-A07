@@ -1,0 +1,78 @@
+:root {
+    --agro-primary: #256b4f;
+    --agro-primary-hover: #1d563f;
+    --agro-surface: #ffffff;
+    --agro-page: #f4f7f5;
+    --agro-border: #dfe7e2;
+    --agro-text: #26342c;
+    --agro-muted: #68776e;
+    --agro-focus: rgba(37, 107, 79, 0.2);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; text-size-adjust: 100%; }
+body { color: var(--agro-text); -webkit-font-smoothing: antialiased; }
+img, video, iframe, embed { max-width: 100%; }
+button, input, select, textarea { font: inherit; }
+button, [role="button"], a, input[type="submit"], input[type="button"] { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--agro-focus); outline-offset: 2px; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea {
+    max-width: 100%; min-height: 42px; border-color: var(--agro-border); border-radius: 9px;
+}
+textarea { min-height: 112px; }
+button, .btn, input[type="submit"], input[type="button"] { min-height: 40px; border-radius: 9px; }
+.btn-success, .btn-primary { background-color: var(--agro-primary); border-color: var(--agro-primary); }
+.btn-success:hover, .btn-success:focus, .btn-primary:hover, .btn-primary:focus {
+    background-color: var(--agro-primary-hover); border-color: var(--agro-primary-hover);
+}
+.alert { border-radius: 10px; line-height: 1.5; }
+table { border-collapse: separate; border-spacing: 0; }
+.table, .table-data table, .order table { max-width: 100%; }
+.table-responsive, .table-data, .order, .content main { min-width: 0; }
+.table-responsive, .table-data, .order { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table thead th, .table-data table thead th, .order table thead th { white-space: nowrap; vertical-align: middle; }
+.table tbody td, .table-data table tbody td, .order table tbody td { vertical-align: middle; }
+.content nav { gap: 16px; justify-content: space-between; }
+.content main { max-height: none; overflow: visible; min-height: calc(100vh - 56px); }
+.content main .head-title { row-gap: 12px; }
+.content main .head-title .left h1 { overflow-wrap: anywhere; line-height: 1.25; }
+.content main .box-info li, .content main .box-info li > * { min-width: 0; }
+.sidebar .side-menu li a, .content nav a, .content main a { text-underline-offset: 3px; }
+.sidebar .side-menu li a:focus-visible, .content nav a:focus-visible, .content main a:focus-visible { border-radius: 8px; }
+.red-dot { flex: 0 0 auto; }
+.modal-content { border: 1px solid var(--agro-border); border-radius: 14px; overflow: hidden; }
+.modal-header, .modal-footer { gap: 10px; flex-wrap: wrap; }
+.modal-body { overflow-wrap: anywhere; }
+.dropbox { max-width: 100%; }
+.dropbox-label { cursor: pointer; }
+@media (max-width: 992px) {
+    .content main { padding: 26px 18px; }
+    .content main .head-title .left h1 { font-size: clamp(1.45rem, 4vw, 2rem); }
+}
+@media (max-width: 768px) {
+    .content { width: 100%; left: 0; }
+    .content main { padding: 20px 14px; }
+    .content main .box-info { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 22px; }
+    .content main .box-info li { padding: 16px; gap: 14px; }
+    .content main .box-info li i { width: 54px; height: 54px; font-size: 25px; flex: 0 0 54px; }
+    .content .order .head { align-items: stretch; flex-direction: column; gap: 12px; }
+    .content .order .head .form-input { max-width: 100%; width: 100%; margin-left: 0; }
+    .table, .table-data table, .order table { min-width: 650px; }
+    .modal-dialog { margin: 0.75rem; }
+    .modal-dialog[style] { width: auto !important; max-width: calc(100% - 1.5rem) !important; }
+    .modal-body[style] { height: auto !important; max-height: 72vh; overflow-y: auto !important; }
+}
+@media (max-width: 480px) {
+    .content main { padding: 16px 10px; }
+    .content main .head-title { align-items: flex-start; }
+    .content main .box-info li { border-radius: 12px; }
+    .modal-dialog { margin: 0.5rem; }
+    .modal-footer > * { flex: 1 1 auto; }
+    .modal-footer form, .modal-footer form button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important; transition-duration: 0.01ms !important;
+    }
+}

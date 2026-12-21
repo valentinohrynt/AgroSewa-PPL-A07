@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <link rel="icon" type="image/png" href="{{asset('assets/icons/favicon.ico')}}">
@@ -15,6 +15,7 @@
     <link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
     <link rel="stylesheet" href="{{asset('/assets/css/dashboard-style.css')}}" />
 
+    <link rel="stylesheet" href="{{ asset('/assets/css/optimization.css') }}">
 </head>
 
 <body>
@@ -33,14 +34,13 @@
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title" id="logoutModalLabel">Konfirmasi Logout</h5>
-                            </button>
                         </div>
                         <div class="modal-body">
                             Apakah anda yakin ingin logout?
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tidak</button>
-                            <a href="{{ route('logout') }}" class="btn btn-success">Ya</a>
+                            <form action="{{ route('logout') }}" method="POST" class="d-inline">@csrf <button type="submit" class="btn btn-success">Ya</button></form>
                         </div>
                     </div>
                 </div>

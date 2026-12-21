@@ -44,9 +44,10 @@
         <div class="d-flex justify-content-end button-data-alat pb-2">
             <a href="{{ route('DataAlatKT()') }}" class="btn btn-primary pb-2">Data Alat</a>
         </div>
-        <div class="input-group mb-3">
-            <input type="text" class="form-control" placeholder="Cari berdasarkan No. Transaksi / Nama Alat / Nama Penyewa" id="searchInput">
-        </div>
+        <form method="GET" action="{{ url()->current() }}" class="input-group mb-3" role="search">
+            <input type="search" name="search" id="searchInput" class="form-control" value="{{ $search }}" placeholder="Cari nomor transaksi, nama alat, atau nama penyewa" aria-label="Cari penyewaan">
+            <button type="submit" class="btn btn-outline-secondary" aria-label="Cari"><i class="fas fa-search"></i></button>
+        </form>
         <table class="table">
             <thead>
                 <tr>
@@ -60,14 +61,14 @@
             <tbody>
                 @foreach ($rentTransactions as $item)
                 <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
-                    <td>{{ $loop->iteration }}</td>
+                    <td>{{ $rentTransactions->firstItem() + $loop->index }}</td>
                     <td>{{ $item->transaction_number }}</td>
                     <td>{{ $item->product->name }}</td>
                     <td><a href onclick="event.stopPropagation();" data-bs-toggle="modal" data-bs-target="#borrowerDetailModal{{ $item->borrower->id }}">{{ $item->borrower->name }}</a></td>
                     <td hidden> @php
                         $returnDate = Carbon\Carbon::parse($item->return_date);
                         $rentDate = Carbon\Carbon::parse($item->rent_date);
-                        $price = floatval($item->product->price);
+                        $price = (int) $item->daily_price;
                         $daysDifference = ($rentDate->diffInDays($returnDate))+1;
                         $total = $price * $daysDifference;
                         @endphp
@@ -180,9 +181,6 @@
                         </div>
                     </div>
                 </div>
-                @php
-                $encryptedTotalPrice = encrypt($total);
-                @endphp
                 <div class="modal fade" id="confirmationCompleteModal{{ $item->id }}" tabindex="-1" aria-labelledby="confirmationCompleteModalLabel{{ $item->id }}" aria-hidden="true">
                     <div class="modal-dialog">
                         <div class="modal-content">
@@ -196,8 +194,6 @@
                                 <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tidak</button>
                                 <form action="{{ route('SelesaiPenyewaan()', $item->id) }}" method="POST">
                                     @csrf
-                                    <input type="hidden" name="total_price" value="{{ $encryptedTotalPrice }}">
-                                    <input type="hidden" name="land_area" value="{{ $item->borrower->land_area }}">
                                     @method('PATCH')
                                     <button type="submit" class="btn btn-success">Ya</button>
                                 </form>
@@ -218,8 +214,6 @@
                                 <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tidak</button>
                                 <form action="{{ route('BatalPenyewaan()', $item->id) }}" method="POST">
                                     @csrf
-                                    <input type="hidden" name="total_price" value="{{ $encryptedTotalPrice }}">
-                                    <input type="hidden" name="land_area" value="">
                                     @method('PATCH')
                                     <button type="submit" class="btn btn-success">Ya</button>
                                 </form>
@@ -230,6 +224,11 @@
                 @endforeach
             </tbody>
         </table>
+        @if ($rentTransactions->hasPages())
+        <div class="d-flex justify-content-center mt-3">
+            {{ $rentTransactions->onEachSide(1)->links() }}
+        </div>
+        @endif
     </div>
 </section>
 <script>
@@ -263,9 +262,7 @@
 <script>
     $(document).ready(function() {
         @if(session('editTransactionId'))
-        var transactionId = {
-            !!json_encode(session('editTransactionId')) !!
-        };
+        var transactionId = @json(session('editTransactionId'));
         $('#editModal' + transactionId).modal('show');
         @endif
     });

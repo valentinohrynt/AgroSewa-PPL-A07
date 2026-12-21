@@ -69,7 +69,7 @@
 
 @section('content-box-info')
 <div class="box-info" style="display:flex; justify-content: flex-end;">
-    <form id="form_{{ $lender->id }}" action="{{ route('HalDataAlatSA') }}" method="post">
+    <form id="form_{{ $lender->id }}" action="{{ route('HalDataAlatSA') }}" method="GET">
         @csrf
         <input type="hidden" name="lender_id" value="{{ $lender->id }}">
         <button type="submit" onclick="submitForm('{{ $lender->id }}')" class="btn btn-success" style="width:10rem;">Data Alat</button>
@@ -81,12 +81,13 @@
 <div class="order">
     <div class="head">
         Penyewaan Poktan {{$lender->name}}
-        <div class="form-input">
-            <input type="text" id="searchInput" placeholder="Pencarian" />
-            <button type="button" id="searchBtn" class="search-btn">
+        <form method="GET" action="{{ url()->current() }}" class="form-input" role="search">
+            <input type="hidden" name="lender_id" value="{{ $lender->id }}">
+            <input type="search" id="searchInput" name="search" value="{{ $search }}" placeholder="Cari nomor transaksi, alat, atau penyewa" aria-label="Cari transaksi">
+            <button type="submit" id="searchBtn" class="search-btn" aria-label="Cari">
                 <i class="fas fa-search search-icon"></i>
             </button>
-        </div>
+        </form>
     </div>
     <table class="table">
         <thead>
@@ -99,17 +100,17 @@
             </tr>
         </thead>
         <tbody>
-            @if ($rentTransactions -> isNotEmpty())
+            @if ($rentTransactions->count() > 0)
             @foreach ($rentTransactions as $item)
             <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $rentTransactions->firstItem() + $loop->index }}</td>
                 <td>{{ $item->transaction_number }}</td>
                 <td>{{ $item->product->name }}</td>
                 <td>{{ $item->borrower->name }}</td>
                 <td> @php
                     $returnDate = Carbon\Carbon::parse($item->return_date);
                     $rentDate = Carbon\Carbon::parse($item->rent_date);
-                    $price = floatval($item->product->price);
+                    $price = (int) $item->daily_price;
                     $daysDifference = ($rentDate->diffInDays($returnDate))+1;
                     $total = $price * $daysDifference;
                     @endphp
@@ -155,44 +156,12 @@
             @endif
         </tbody>
     </table>
+    @if ($rentTransactions->hasPages())
+    <div class="d-flex justify-content-center mt-3">
+        {{ $rentTransactions->onEachSide(1)->links() }}
+    </div>
+    @endif
 </div>
 @endsection
 
-@section('script')
 
-<script>
-    $(document).ready(function() {
-        function filterRows(searchText) {
-            $('.table tbody tr').each(function() {
-                var transactionNumber = $(this).find('td:eq(1)').text().toLowerCase();
-                var productName = $(this).find('td:eq(2)').text().toLowerCase();
-                var borrowerName = $(this).find('td:eq(3)').text().toLowerCase();
-                if (searchText === '' || transactionNumber.includes(searchText) || productName.includes(
-                        searchText) || borrowerName.includes(searchText)) {
-                    $(this).show();
-                } else {
-                    $(this).hide();
-                }
-            });
-        }
-        $('#searchBtn').on('click', function() {
-            var searchText = $('#searchInput').val().toLowerCase();
-            filterRows(searchText);
-        });
-        $('#searchInput').on('keydown', function(event) {
-            if (event.key === "Enter") {
-                var searchText = $(this).val().toLowerCase();
-                filterRows(searchText);
-            }
-        });
-        $('#searchInput').on('input', function() {
-            var searchText = $(this).val().toLowerCase();
-            if (searchText === '') {
-                $('.table tbody tr').show();
-            }
-        });
-    });
-
-</script>
-
-@endsection

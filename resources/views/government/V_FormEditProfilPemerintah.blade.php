@@ -99,7 +99,7 @@
                 </div>
                 <div class="profil">
                     <h4>Alamat</h4>
-                    <select name="district_id" id="district" class="">
+                    <select name="district_id" id="district" class="" required
                         @foreach($districts as $district)
                         <option value="{{ $district->id }}" @if(old('district_id', $government->village->district->id) == $district->id) selected @endif>{{ $district->name }}</option>
                         @endforeach
@@ -107,12 +107,12 @@
                     @php
                     $selectedVillageId = old('village_id', $government->village_id);
                     @endphp
-                    <select name="village_id" id="village" style="cursor: not-allowed;" disabled>
+                    <select name="village_id" id="village" required>
                         @foreach ($villages as $village)
                         <option value="{{ $village->id }}" data-district="{{ $village->district_id }}" @if($selectedVillageId==$village->id) selected @endif>{{ $village->name }}</option>
                         @endforeach
                     </select>
-                    <input type="text" name="street" value="{{ old('address', $government->street) }}">
+                    <input type="text" name="street" value="{{ old('street', $government->street) }}">
                 </div>
             </span>
         </li>
@@ -154,6 +154,28 @@
 @section('script')
 <script>
     $(document).ready(function() {
+        const districtSelect = document.getElementById('district');
+        const villageSelect = document.getElementById('village');
+
+        if (districtSelect && villageSelect) {
+            function filterVillages() {
+                const selectedDistrict = districtSelect.value;
+                const options = Array.from(villageSelect.options);
+
+                options.forEach(option => {
+                    option.hidden = option.dataset.district !== selectedDistrict;
+                });
+
+                const current = villageSelect.selectedOptions[0];
+                if (!current || current.hidden) {
+                    villageSelect.value = options.find(option => !option.hidden)?.value ?? '';
+                }
+            }
+
+            districtSelect.addEventListener('change', filterVillages);
+            filterVillages();
+        }
+
         function checkEquipmentRequest() {
             $.ajax({
                 url: '{{ route('checkEquipmentRequest()') }}'

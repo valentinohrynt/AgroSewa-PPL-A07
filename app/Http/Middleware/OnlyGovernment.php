@@ -16,10 +16,12 @@ class OnlyGovernment
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $user = Auth::user();
-        if($user && $user->role_id != 2) {
-            return redirect('login');
+        if (Auth::check() && Auth::user()->status !== 'active') {
+            return redirect()->route('blocked');
         }
+
+        abort_unless(Auth::check() && (int) Auth::user()->role_id === 2, 403);
+
         return $next($request);
     }
 }

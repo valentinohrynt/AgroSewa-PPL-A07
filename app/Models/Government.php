@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class Government extends Model
 {
     use HasFactory;
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function village()
     {
         return $this->belongsTo(Village::class);
@@ -23,7 +28,7 @@ class Government extends Model
     ];
     public static function getAllDataGovernment()
     {
-        $DataGovernment = static::all();
+        $DataGovernment = static::with(['village.district'])->get();
         return $DataGovernment;
     }
     public static function getDataGovernmentbyUserId($id)

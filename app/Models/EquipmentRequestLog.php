@@ -17,9 +17,9 @@ class EquipmentRequestLog extends Model
 
     public static function getDataEquipmentRequestLogbyLenderId($id)
     {
-        $DataEquipmentRequestLogbyLenderId = static::with('equipmentRequest')->whereHas('equipmentRequest', function ($query) use ($id) {
+        $DataEquipmentRequestLogbyLenderId = static::with(['equipmentRequest.productCategory', 'equipmentRequest.lender.village.district'])->whereHas('equipmentRequest', function ($query) use ($id) {
             $query->where('lender_id', $id);
-        })->orderByDesc('created_at')->get();
+        })->orderByDesc('created_at')->paginate(25)->withQueryString();
 
         return $DataEquipmentRequestLogbyLenderId;
     }
@@ -27,7 +27,7 @@ class EquipmentRequestLog extends Model
     {
         $DataEquipmentRequestLog = static::whereHas('equipmentRequest', function ($query) {
             $query->where('is_approved', 'accepted')->orWhere('is_approved', 'rejected');
-        })->with('equipmentRequest')->orderByDesc('created_at')->get();
+        })->with(['equipmentRequest.productCategory', 'equipmentRequest.lender.village.district'])->orderByDesc('created_at')->paginate(25)->withQueryString();
         return $DataEquipmentRequestLog;
     }
 

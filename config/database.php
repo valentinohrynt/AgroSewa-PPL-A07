@@ -10,6 +10,26 @@ $mysqlSslCaAttribute = extension_loaded('pdo_mysql')
         : PDO::MYSQL_ATTR_SSL_CA)
     : null;
 
+$mysqlSslVerifyServerCertAttribute = extension_loaded('pdo_mysql')
+    ? (defined('Pdo\\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')
+        ? constant('Pdo\\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')
+        : (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')
+            ? constant('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')
+            : null))
+    : null;
+
+$mysqlOptions = [];
+
+if ($mysqlSslCaAttribute !== null && env('MYSQL_ATTR_SSL_CA') !== null) {
+    $mysqlOptions[$mysqlSslCaAttribute] = env('MYSQL_ATTR_SSL_CA');
+}
+
+if ($mysqlSslVerifyServerCertAttribute !== null && env('DB_SSL_VERIFY_SERVER_CERT') !== null) {
+    // Wasmer issues database certificates from a private CA. Keep TLS enabled,
+    // but let the host opt out of public-root certificate-chain verification.
+    $mysqlOptions[$mysqlSslVerifyServerCertAttribute] = env('DB_SSL_VERIFY_SERVER_CERT');
+}
+
 return [
 
     /*
@@ -62,9 +82,7 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => $mysqlSslCaAttribute !== null ? array_filter([
-                $mysqlSslCaAttribute => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options' => $mysqlOptions,
         ],
 
         'mariadb' => [
@@ -82,9 +100,7 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => $mysqlSslCaAttribute !== null ? array_filter([
-                $mysqlSslCaAttribute => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options' => $mysqlOptions,
         ],
 
         'pgsql' => [

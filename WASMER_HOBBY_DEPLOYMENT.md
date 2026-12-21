@@ -40,7 +40,7 @@ git pull origin main
 .\scripts\wasmer-migrate.ps1
 ```
 
-The script prompts for the Wasmer database credentials and the same `APP_KEY` configured in Wasmer. Values are held in the current PowerShell process only and removed afterward. Your local PHP CLI must have `pdo_mysql` enabled, and your network must allow outbound access to the database host and port.
+The script prompts for the Wasmer database credentials and the same `APP_KEY` configured in Wasmer. It keeps TLS negotiation enabled while disabling only public-root certificate-chain verification, as required for Wasmer's private database CA. Values are held in the current PowerShell process only and removed afterward. Your local PHP CLI must have `pdo_mysql` enabled, and your network must allow outbound access to the database host and port.
 
 Do not run the existing seeders blindly. Some legacy seeders truncate tables before inserting their predefined data. Review the required initial data and seeders before running any `db:seed` command.
 

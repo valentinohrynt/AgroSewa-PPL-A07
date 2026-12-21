@@ -18,6 +18,7 @@ class EquipmentRequestServiceTest extends TestCase
     use RefreshDatabase;
 
     private Lender $lender;
+    private int $categoryId;
 
     protected function setUp(): void
     {
@@ -56,7 +57,7 @@ class EquipmentRequestServiceTest extends TestCase
             'user_id' => $user->id,
         ]);
 
-        DB::table('product_categories')->insert([
+        $this->categoryId = DB::table('product_categories')->insertGetId([
             'name' => 'Tractor',
             'created_at' => now(),
             'updated_at' => now(),
@@ -75,7 +76,7 @@ class EquipmentRequestServiceTest extends TestCase
         $request = app(EquipmentRequestService::class)->create(
             $this->lender,
             $proposal,
-            1
+            $this->categoryId
         );
 
         self::assertSame('process', $request->is_approved);
@@ -120,7 +121,7 @@ class EquipmentRequestServiceTest extends TestCase
     {
         $request = EquipmentRequest::create([
             'lender_id' => $this->lender->id,
-            'product_category_id' => 1,
+            'product_category_id' => $this->categoryId,
             'is_approved' => 'process',
         ]);
 

@@ -23,7 +23,7 @@ class Government extends Model
     ];
     public static function getAllDataGovernment()
     {
-        $DataGovernment = static::all();
+        $DataGovernment = static::with(['village.district'])->get();
         return $DataGovernment;
     }
     public static function getDataGovernmentbyUserId($id)

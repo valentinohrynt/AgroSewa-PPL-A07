@@ -50,6 +50,7 @@ class C_FormEditProfilKT extends Controller
             'phone' => ['required', 'regex:/^(\+62|0)\d{9,12}$/'], // validasi nomor hp, dimana nomor hp harus diisi, dan harus berupa angka
             'nik' => 'required|numeric', // validasi nik, dimana nik harus diisi, dan harus berupa angka
             'street' => 'required', // validasi alamat, dimana alamat harus diisi
+            'village_id' => 'required|exists:villages,id',
             'oldPassword' => 'required', // validasi kata sandi lama, dimana kata sandi lama harus diisi
             'username' => ['required', Rule::unique('users')->ignore($userId)], // validasi username, dimana username harus diisi, dan unique (username harus unik) namun boleh sama dengan username yang dipakai sebelumnya
             'newPassword' => $request->filled('newPassword') ? 'min:8' : '' // validasi kata sandi baru, dimana kata sandi baru harus diisi, dan minimal berisi 8 karakter

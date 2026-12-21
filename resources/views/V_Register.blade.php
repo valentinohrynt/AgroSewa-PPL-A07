@@ -120,7 +120,7 @@
                                     <i class="bi-pin-map-fill text-muted"></i>
                                 </span>
                             </div>
-                            <input type="number" step="0.00001" min="0.00001" max="999.99999" name="land_area" id="land_area" placeholder="Luas Tanah (meter persegi)" class="form-control bg-white border-left-0 border-md" value="{{old('land_area')}}">
+                            <input type="number" step="0.00001" min="0.00001" max="999.99999" name="land_area" id="land_area" required placeholder="Luas Tanah (meter persegi)" class="form-control bg-white border-left-0 border-md" value="{{old('land_area')}}">
                         </div>
                         <div class="input-group col-lg-12 mb-4">
                             <div class="input-group-prepend">

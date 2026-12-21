@@ -24,7 +24,12 @@ class UpdateBorrowerProfileRequest extends FormRequest
             'username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($userId)],
             'phone' => ['required', 'regex:/^(\+62|0)\d{9,12}$/'],
             'street' => ['required', 'string', 'max:255'],
-            'village_id' => ['required', 'integer', 'exists:villages,id'],
+            'district_id' => ['required', 'integer', 'exists:districts,id'],
+            'village_id' => [
+                'required',
+                'integer',
+                Rule::exists('villages', 'id')->where('district_id', $this->input('district_id')),
+            ],
             'oldPassword' => ['required', 'string'],
             'newPassword' => ['nullable', 'string', 'min:8'],
         ];

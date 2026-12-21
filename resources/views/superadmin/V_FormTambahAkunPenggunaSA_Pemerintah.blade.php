@@ -103,13 +103,13 @@
                 <div class="profil">
                     <h4>Alamat</h4>
                     <select name="district_id" id="district" class="">
-                        <option>Pilih Kecamatan</option>
+                        <option value="">Pilih Kecamatan</option>
                         @foreach($districts as $district)
                         <option value="{{ $district->id }}">{{ $district->name }}</option>
                         @endforeach
                     </select>
-                    <select name="village_id" id="village" style="cursor: not-allowed;" disabled>
-                        <option>Pilih Desa</option>
+                    <select name="village_id" id="village" required>
+                        <option value="">Pilih Desa</option>
                         @foreach ($villages as $village)
                         <option value="{{ $village->id }}" data-district="{{ $village->district_id }}">{{ $village->name }}</option>
                         @endforeach
@@ -137,4 +137,41 @@
         <button type="submit" class="btn btn-success">Simpan <i class="fas fa-floppy-disk" style="padding-left: 1rem;"></i> </button>
     </div>
 </form>
+@section('script')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const district = document.getElementById('district');
+    const village = document.getElementById('village');
+
+    if (!district || !village) return;
+
+    function filterVillages() {
+        const districtId = district.value;
+        const available = [];
+
+        Array.from(village.options).forEach(option => {
+            if (option.value === '') {
+                option.hidden = false;
+                return;
+            }
+
+            const matches = option.dataset.district === districtId;
+            option.hidden = !matches;
+
+            if (matches) available.push(option);
+        });
+
+        if (!available.some(option => option.value === village.value)) {
+            village.value = available[0]?.value ?? '';
+        }
+
+        village.disabled = available.length === 0;
+    }
+
+    district.addEventListener('change', filterVillages);
+    filterVillages();
+});
+</script>
+@endsection
+
 @endsection

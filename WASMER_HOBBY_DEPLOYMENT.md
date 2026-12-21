@@ -4,6 +4,12 @@ This repository is prepared for a **non-commercial demo or academic deployment**
 
 > Wasmer Hobby is restricted to personal, non-commercial projects. Do not use this plan for a paid service or a commercial AgroSewa operation.
 
+## Current build-system workaround
+
+The root `Anybuild` file uses the supported `mise:github:adwinying/php` backend for build-time PHP. The auto-detected PHP provider in the deployment log still generated the removed `ubi:adwinying/php` backend. The custom file avoids that mapping while keeping PHP 8.3.29 and the Wasmer PHPix runtime.
+
+The file uses the standard Laravel provider for runtime serving and overrides the post-deployment migration to include `--force`.
+
 ## Deployment configuration
 
 The root `app.yaml` provisions the following resources on the first Wasmer deployment:
@@ -14,26 +20,26 @@ The root `app.yaml` provisions the following resources on the first Wasmer deplo
 - App and database pinned to `fr-roub1` (Roubaix, France), the currently documented Wasmer region that supports both managed databases and volumes.
 - InstaBoot warm-up request for `/`.
 
-The `owner` field is currently set to `valentinohrynt`, matching the GitHub owner. Before importing, change it if your Wasmer namespace has a different name.
+The `owner` field is currently set to `valentinohrynt`. Confirm that this is the namespace shown in your Wasmer account before deploying.
 
-The Wasmer build system detects PHP/Laravel projects and installs Composer dependencies. The repository also has a Vite `build` script; verify the deployment build log shows the frontend assets were built and that `public/build/manifest.json` is included in the deployed package.
+The build must complete both Composer and Vite steps. Check that `public/build/manifest.json` is present in the build artifact.
 
 ## Required Wasmer secrets
 
 After creating/importing the app, add these secrets in the app's Secrets/Environment settings:
 
-- `APP_KEY`: the application key from the production environment. Generate a new key once if this app does not have one; do not commit it.
+- `APP_KEY`: a production application encryption key. Generate once if required; do not commit it.
 - `APP_URL`: the final HTTPS URL assigned to the Wasmer app.
 
 Do not put passwords, `APP_KEY`, or database credentials in `app.yaml`, source code, or Git.
 
-The managed database injects `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, and `DB_PASSWORD`. Laravel's MySQL config now uses `DB_NAME` as the fallback for `DB_DATABASE`.
+The managed database injects `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, and `DB_PASSWORD`. Laravel's MySQL config uses `DB_NAME` as the fallback for `DB_DATABASE`.
 
 ## First database migration
 
-The application uses database-backed sessions and cache on Wasmer so session state is shared across instances and survives redeploys. The sessions migration is included in this repository.
+The application uses database-backed sessions and cache on Wasmer. The sessions migration is included in this repository.
 
-Wasmer Hobby does not include SSH/SFTP access. After the first database is provisioned, run migrations from a local Windows checkout instead:
+Wasmer Hobby does not include SSH/SFTP access. After the first database is provisioned, run migrations from a local Windows checkout:
 
 ```powershell
 git pull origin main
@@ -47,10 +53,10 @@ Do not run the existing seeders blindly. Some legacy seeders truncate tables bef
 ## Storage and runtime behavior
 
 - Product images are written to the persistent volume through `PUBLIC_STORAGE_ROOT`.
-- The public disk URL remains `/storage/...`; keep the volume mount path unchanged across redeploys. Removing or renaming a volume in `app.yaml` deletes its data.
+- The public disk URL remains `/storage/...`; keep the volume mount path unchanged across redeploys.
 - Cache and sessions use MySQL rather than per-instance local files.
 - Queue connection is `sync`; there is no separate queue worker on Hobby.
-- Product listing pages calculate the current rental status from active rental dates, so the user-facing availability label does not depend on a background scheduler.
+- Product listing pages calculate current rental status from active rental dates. This avoids dependence on a background scheduler for visible equipment availability.
 
 ## Hobby limits to plan around
 

@@ -1,0 +1,69 @@
+# Custom Laravel build: use mise's supported GitHub backend for PHP.
+# The auto-detected provider currently calls the removed ubi backend.
+
+load("//anybuild:serve.bzl", "build")
+load("//anybuild/tools:laravel.bzl", "laravel_config", "laravel_serve")
+load("//anybuild/tools:node.bzl", "node_build_step", "node_install_steps", "node_toolchain")
+load("//anybuild/tools:php.bzl", "php_ini_steps")
+
+config = laravel_config(
+    schema = 1,
+    node_package_manager = "npm",
+    node_version = "24",
+    npm_version = "11",
+    node_build_command = "npm run build",
+    php_framework = "laravel",
+    composer_enable = True,
+    composer_build_script = "post-update-cmd",
+    php_version = "8.3.29",
+    php_public_dir = "public",
+    phpix = True,
+)
+
+app = mount("app")
+assets = mount("assets")
+node_tc = node_toolchain(config, serving = False)
+
+# Anybuild's standard PHP mapping currently resolves to ubi:adwinying/php,
+# which has been removed from the mise version used by Wasmer's builder.
+# The explicit GitHub backend is the supported replacement.
+php_build_dependency = dep("mise:github:adwinying/php", config.php_version)
+
+steps = [
+    use(php_build_dependency, dep("composer"), *node_tc.build_deps),
+    workdir(app.path),
+] + php_ini_steps(config, assets) + [
+    env(
+        COMPOSER_HOME = "/tmp",
+        COMPOSER_FUND = "0",
+        COMPOSER_ALLOW_SUPERUSER = "1",
+    ),
+    run(
+        "composer install --optimize-autoloader --ignore-platform-reqs --no-scripts --no-interaction",
+        inputs = ["composer.json", "composer.lock"],
+        outputs = ["vendor"],
+        group = "install",
+    ),
+] + node_install_steps(config) + [
+    copy(".", ignore = [".git", "vendor", "node_modules"]),
+    run("php artisan package:discover --ansi", group = "build"),
+    run("composer run-script post-update-cmd", group = "build"),
+] + node_build_step(config, serving = False, static = True)
+
+app_build = build(
+    steps = steps,
+    serve_deps = node_tc.build_deps[:0] + [dep("phpix", config.php_version)],
+    mounts = [app, assets],
+    env = {"PHP_INI_SCAN_DIR": assets.serve_path},
+    app = app,
+    assets = assets,
+)
+
+laravel_serve(
+    config,
+    app_build,
+    name = "agrosewa-ppl-a07",
+    extra_commands = {
+        "after_deploy": "php artisan migrate --force",
+    },
+)

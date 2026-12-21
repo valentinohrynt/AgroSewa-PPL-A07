@@ -16,10 +16,7 @@ class OnlyBorrower
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $user = Auth::user();
-        if($user&& $user->role_id != 3) {
-            return redirect('login');
-        }
+        abort_unless(Auth::check() && (int) Auth::user()->role_id === 3, 403);
         return $next($request);
     }
 }

@@ -4,24 +4,27 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreRentalBookingRequest;
 use App\Models\Borrower;
-use App\Support\EncryptedRouteId;
+use App\Models\Product;
+use App\Models\RentTransaction;
 use App\Services\RentalService;
+use App\Support\EncryptedRouteId;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class C_FormSewaAlat extends Controller
 {
-    public function setFormSewaAlat(StoreRentalBookingRequest $request, $product_id)
+    public function setFormSewaAlat(Request $request, $product_id)
     {
         $borrower = Borrower::getDataBorrowerbyUserId(Auth::id());
         abort_unless($borrower, 403, 'Profil petani tidak ditemukan.');
 
         $productId = EncryptedRouteId::resolve((string) $product_id);
-        $product = \App\Models\Product::query()
+        $product = Product::query()
             ->where('lender_id', $borrower->lender_id)
             ->findOrFail($productId);
 
-        $rentTransactions = \App\Models\RentTransaction::getDataRentTransactionbyProductId($productId)->get();
+        $rentTransactions = RentTransaction::getDataRentTransactionbyProductId($productId)->get();
         $events = [];
 
         foreach ($rentTransactions as $transaction) {

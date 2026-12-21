@@ -67,6 +67,7 @@ class AdministrativeAccountCreationTest extends TestCase
                 'email' => 'poktan-new@example.test',
                 'phone' => '081234567890',
                 'street' => 'Jalan Uji',
+                'district_id' => DB::table('villages')->where('id', $this->villageId)->value('district_id'),
                 'village_id' => $this->villageId,
                 'password' => 'secure-password',
                 'username' => 'poktan-new',

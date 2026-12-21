@@ -53,7 +53,7 @@
         <tbody>
           @foreach ($rentTransactions as $item)
           <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
-            <td>{{ $loop->iteration }}</td>
+            <td>{{ $rentTransactions->firstItem() + $loop->index }}</td>
             <td>{{ $item->transaction_number }}</td>
             <td>{{ $item->product->name }}</td>
             <td> @php
@@ -120,6 +120,11 @@
           @endforeach
         </tbody>
       </table>
+      @if ($rentTransactions->hasPages())
+      <div class="d-flex justify-content-center mt-3">
+        {{ $rentTransactions->onEachSide(1)->links() }}
+      </div>
+      @endif
     </div>
     <br>
     <hr>

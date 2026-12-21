@@ -178,7 +178,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/loading/HalAkunKelompokTaniPemerintah/FormEditAkunKelompokTaniPemerintah/{lender_id}', [C_HalAkunKelompokTaniPemerintah::class, 'EditAkunKelompokTaniPemerintah'])->name('EditAkunKelompokTaniPemerintah()');
         Route::get('HalAkunKelompokTaniPemerintah/FormEditAkunKelompokTaniPemerintah/{lender_id}', [C_FormEditAkunKelompokTaniPemerintah::class, 'setFormEditAkunKelompokTaniPemerintah'])->name('EditAkunKelompokTaniPemerintah');
-        Route::get('HalAkunKelompokTaniPemerintah/FormEditAkunKelompokTaniPemerintah/SimpanEditAkunKelompokTani/{lender_id}', [C_FormEditAkunKelompokTaniPemerintah::class, 'SimpanEditAkunKelompokTani'])->name('SimpanEditAkunKelompokTani()');
+        Route::put('HalAkunKelompokTaniPemerintah/FormEditAkunKelompokTaniPemerintah/SimpanEditAkunKelompokTani/{lender_id}', [C_FormEditAkunKelompokTaniPemerintah::class, 'SimpanEditAkunKelompokTani'])->name('SimpanEditAkunKelompokTani()');
 
         Route::get('/loading/HalAkunKelompokTaniPemerintah/FormTambahAkunKelompokTaniPemerintah', [C_HalAkunKelompokTaniPemerintah::class, 'TambahAkunKelompokTaniPemerintah'])->name('TambahAkunKelompokTaniPemerintah()');
         Route::get('HalAkunKelompokTaniPemerintah/FormTambahAkunKelompokTaniPemerintah', [C_FormTambahAkunKelompokTaniPemerintah::class, 'setFormTambahAkunKelompokTaniPemerintah'])->name('TambahAkunKelompokTaniPemerintah');

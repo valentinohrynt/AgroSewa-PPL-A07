@@ -13,20 +13,13 @@ class ProductImageStorageTest extends TestCase
     {
         Storage::fake('public');
 
-        $pngBytes = base64_decode(
-            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j7uoAAAAASUVORK5CYII=',
-            true
-        );
-
-        self::assertNotFalse($pngBytes);
-
         $storage = app(ProductImageStorage::class);
         $first = $storage->store(
-            UploadedFile::fake()->createWithContent('first.png', $pngBytes),
+            UploadedFile::fake()->image('first.png', 12, 12),
             'PTEST'
         );
         $second = $storage->store(
-            UploadedFile::fake()->createWithContent('second.png', $pngBytes),
+            UploadedFile::fake()->image('second.png', 12, 12),
             'PTEST'
         );
 

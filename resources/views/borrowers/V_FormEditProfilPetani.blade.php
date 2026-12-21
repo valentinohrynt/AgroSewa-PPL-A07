@@ -66,7 +66,7 @@
                             <h6>Alamat</h6>
                             <p class="designation"><input name="street" class="form-control" type="text" value="{{old('street',$borrower->street)}}"></p>
                             <p class="designation">
-                                <select class="form-select form-control" name="district_id" id="district" class="">
+                                <select class="form-select form-control" name="district_id" id="district" class="" required
                                     @foreach($districts as $district)
                                     <option value="{{ $district->id }}" @if(old('district_id', $borrower->village->district->id) == $district->id) selected @endif>{{ $district->name }}</option>
                                     @endforeach

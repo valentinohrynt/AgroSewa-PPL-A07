@@ -87,7 +87,7 @@
                                         <i class="fa fa-map-marker text-muted"></i>
                                     </span>
                                 </div>
-                                <select name="district_id" id="district" class="form-control bg-white border-left-0 border-right-0 border-md" value="{{old('district_id')}}">
+                                <select name="district_id" id="district" class="form-control bg-white border-left-0 border-right-0 border-md" required>
                                     <option value="" @selected(!old('district_id'))>Kecamatan</option>
                                     @foreach($districts as $district)
                                     <option value="{{ $district->id }}" @selected(old('district_id') == $district->id)>{{ $district->name }}</option>
@@ -103,7 +103,7 @@
                                         <i class="fa fa-map-marker text-muted"></i>
                                     </span>
                                 </div>
-                                <select name="village_id" id="village" class="form-control bg-white border-left-0 border-right-0 border-md" value="{{old('village_id')}}" required>
+                                <select name="village_id" id="village" class="form-control bg-white border-left-0 border-right-0 border-md" required disabled>
                                     <option value="" @selected(!old('village_id'))>Desa</option>
                                     @foreach ($villages as $village)
                                     <option value="{{ $village->id }}" data-district="{{ $village->district_id }}" @selected(old('village_id') == $village->id)>{{ $village->name }}</option>
@@ -128,7 +128,7 @@
                                     <i class="fa fa-house text-muted"></i>
                                 </span>
                             </div>
-                            <select name="lender_id" id="lender" class="form-control bg-white border-left-0 border-right-0 border-md" value="{{old('lender_id')}}" style="cursor: not-allowed" disabled>
+                            <select name="lender_id" id="lender" class="form-control bg-white border-left-0 border-right-0 border-md" required disabled>
                                 <option value="" @selected(!old('lender_id'))>Nama Kelompok Tani</option>
                                 @foreach ($lenders as $lender)
                                 <option value="{{ $lender->id }}" data-village="{{ $lender->village_id }}" @selected(old('lender_id') == $lender->id)>{{ $lender->name }}</option>

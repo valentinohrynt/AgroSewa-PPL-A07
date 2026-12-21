@@ -89,7 +89,7 @@
                 <td style="text-align:left; padding-left:0.8rem;">{{ $lenders->firstItem() + $loop->index }}</td>
                 <td style="text-align:left; padding-left:0.8rem;">{{ $item->name }}</td>
                 <td style="text-align:left; padding-left:0.8rem;">{{ $item->village->district->name }}</td>
-                <form id="form_{{ $item->id }}" action="{{ route('HalRiwayatPenyewaanSA()') }}" method="post">
+                <form id="form_{{ $item->id }}" action="{{ route('HalRiwayatPenyewaanSA()') }}" method="GET">
                     @csrf
                     <input type="hidden" name="lender_id" value="{{ $item->id }}">
                 </form>

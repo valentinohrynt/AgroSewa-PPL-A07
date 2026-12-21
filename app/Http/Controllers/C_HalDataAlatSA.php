@@ -5,18 +5,31 @@ namespace App\Http\Controllers;
 use App\Models\Lender;
 use App\Models\Product;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
 
 class C_HalDataAlatSA extends Controller
 {
-    public function setHalDataAlatSA(Request $request){ // set halaman data alat
-        
+    public function setHalDataAlatSA(Request $request)
+    {
         $validated = $request->validate([
             'lender_id' => ['required', 'integer', 'exists:lenders,id'],
+            'search' => ['nullable', 'string', 'max:100'],
         ]);
+        $search = trim($validated['search'] ?? '');
 
         $lender = Lender::getDataLenderbyId((int) $validated['lender_id']);
-        $products = Product::getDataProductsbyLenderId($lender->id);
-        return view('superadmin.V_HalDataAlatSA', compact('products', 'lender')); // mengembalikan view V_HalDataAlatSA beserta data product dan data lender
+
+        $products = Product::query()
+            ->where('lender_id', $lender->id)
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($filter) use ($search): void {
+                    $filter->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('product_code', 'like', '%' . $search . '%');
+                });
+            })
+            ->orderBy('name')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('superadmin.V_HalDataAlatSA', compact('products', 'lender', 'search'));
     }
 }

@@ -52,7 +52,7 @@ class C_FormEditAkunKelompokTaniPemerintah extends Controller
             'email' => ['required', 'email', Rule::unique('users')->ignore($lender_userId),], // email harus diisi, harus valid, dan harus unique (yang ada di tabel user yang idnya sama dengan id user yang sedang login)
             'phone' => ['required', 'regex:/^(\+62|0)\d{9,12}$/'], // phone harus diisi, harus valid, dan harus 11 atau 12 digit
             'street' => 'required', // street harus diisi
-            'village_id' => 'required', // village_id harus diisi
+            'village_id' => 'required|exists:villages,id', // village_id harus diisi
             'password' => $request->filled('password') ? 'min:8' : '', // password harus diisi (opsional), jika ada / diisi oleh user maka harus minimal 8 karakter 
             'governmentPassword' => 'required', // governmentPassword harus diisi (password milik pemerintah yang sedang mengubah data kelompok tani)
             'username' => ['required', Rule::unique('users')->ignore($lender_userId)] // username harus diisi, harus unique (tidak boleh sama dengan username milik akun lainnya)
@@ -64,14 +64,25 @@ class C_FormEditAkunKelompokTaniPemerintah extends Controller
         if (Hash::check($request->input('governmentPassword'), $signedUser->password)) { // jika password milik pemerintah yang sedang mengubah data kelompok tani cocok dengan password milik user yang sedang login
             $phone = $request->input('phone'); // mendapatkan inputan phone (nomor telepon)
             $street = $request->input('street'); // mendapatkan inputan street (alamat)
-            $nik = $lender ->nik; // mendapatkan nilai nik (nomor induk kependudukan)
-            Lender::putDataLender($lenderId, $nik, $phone, $street); // update data kelompok tani
-            if ($request->filled('password') || $request->input('username') !== $user->username) { // jika password diisi / ada inputan username yang berbeda dengan username milik kelompok tani yang sedang diedit datanya
-                $newEmail = $request->input('email'); // mendapatkan inputan email
-                $newUsername = $request->input('username'); // mendapatkan inputan username
-                $newPassword = $request->input('password'); // mendapatkan inputan password
-                User::putDataUser($lender_userId, $newUsername, $newPassword, $newEmail); // update data user
-            }
+            $nik = $lender->nik;
+            $villageId = $request->input('village_id');
+
+            DB::transaction(function () use ($lenderId, $nik, $phone, $street, $villageId, $lender_userId, $request, $user) {
+                Lender::putDataLender($lenderId, $nik, $phone, $street, $villageId);
+
+                $credentialsChanged = $request->input('username') !== $user->username
+                    || $request->input('email') !== $user->email
+                    || $request->filled('password');
+
+                if ($credentialsChanged) {
+                    User::putDataUser(
+                        $lender_userId,
+                        $request->input('username'),
+                        $request->input('password'),
+                        $request->input('email')
+                    );
+                }
+            });
             return redirect()->back()->with('success', 'Sukses, perubahan data akun berhasil disimpan'); // kembalikan ke halaman edit akun kelompok tani pemerintah pesan berhasil
         } else { // jika password milik pemerintah yang sedang mengubah data kelompok tani tidak cocok dengan password milik user yang sedang login
             return redirect()->back()->with('error', 'Kata sandi Anda salah, silahkan coba lagi.'); // kembalikan ke halaman edit akun kelompok tani pemerintah dengan pesan error

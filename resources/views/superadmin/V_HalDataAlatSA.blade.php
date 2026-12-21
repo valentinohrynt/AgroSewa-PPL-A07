@@ -106,7 +106,7 @@
             </tr>
         </thead>
         <tbody>
-            @if ($products->isNotEmpty())
+            @if ($products->count() > 0)
             @foreach ($products as $item)
             <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
                 <td>{{ $products->firstItem() + $loop->index }}</td>

@@ -7,13 +7,32 @@ use Illuminate\Http\Request;
 
 class C_HalAkunPenggunaSA_KT extends Controller
 {
-    public function setHalAkunPenggunaSA_KT() // fungsi untuk menampilkan ke halaman akun pengguna kelompok tani superadmin
+    public function setHalAkunPenggunaSA_KT(Request $request)
     {
-        $lenders = Lender::getAllDataLender(); // mengambil semua data kelompok tani
-        return view('superadmin.V_HalAkunPenggunaSA_KT', ['lenders' => $lenders]); // mengembalikan view V_HalAkunPenggunaSA_KT dengan $lenders dalam bentuk array agar bisa dipanggil di view
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+
+        $lenders = Lender::query()
+            ->with('village.district')
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($filter) use ($search): void {
+                    $filter->where('name', 'like', '%' . $search . '%')
+                        ->orWhereHas('village.district', function ($districtQuery) use ($search): void {
+                            $districtQuery->where('name', 'like', '%' . $search . '%');
+                        });
+                });
+            })
+            ->orderBy('name')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('superadmin.V_HalAkunPenggunaSA_KT', compact('lenders', 'search'));
     }
-    public function HalDataAkunPenggunaSA_KT($lender_id) // fungsi untuk menampilkan ke halaman data akun pengguna kelompok tani superadmin
+
+    public function HalDataAkunPenggunaSA_KT($lender_id)
     {
-        return redirect()->route('HalDataAkunPenggunaSA_KT', ['lender_id' => $lender_id]); // mengembalikan ke route HalDataAkunPenggunaSA_KT
+        return redirect()->route('HalDataAkunPenggunaSA_KT', ['lender_id' => $lender_id]);
     }
 }

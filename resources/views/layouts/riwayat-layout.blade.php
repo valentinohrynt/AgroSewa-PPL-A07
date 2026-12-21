@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="utf-8">
@@ -45,6 +45,7 @@
         }
 
     </style>
+    <link rel="stylesheet" href="{{ asset('/assets/css/optimization.css') }}">
 </head>
 
 <body>

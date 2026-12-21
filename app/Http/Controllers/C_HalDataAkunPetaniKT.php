@@ -5,8 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Lender;
 use App\Models\Borrower;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Contracts\Encryption\DecryptException;
+use App\Support\EncryptedRouteId;
 
 class C_HalDataAkunPetaniKT extends Controller
 {

@@ -40,17 +40,7 @@ class C_HalPenyewaanPetani extends Controller
 
         abort_unless($borrower, 403, 'Profil petani tidak ditemukan.');
 
-        $request->validate([
-            'total_price' => ['required', 'string'],
-        ]);
-
-        try {
-            $totalPrice = Crypt::decrypt($request->input('total_price'));
-        } catch (DecryptException $exception) {
-            return back()->with('error', 'Terjadi kesalahan, silakan coba kembali.');
-        }
-
-        DB::transaction(function () use ($id, $borrower, $totalPrice) {
+        DB::transaction(function () use ($id, $borrower) {
             $rentTransaction = RentTransaction::query()
                 ->where('borrower_id', $borrower->id)
                 ->whereKey($id)
@@ -65,6 +55,11 @@ class C_HalPenyewaanPetani extends Controller
             }
 
             $product = Product::query()->where('lender_id', $borrower->lender_id)->lockForUpdate()->findOrFail($rentTransaction->product_id);
+            $totalPrice = RentalPricing::calculateTotal(
+                (int) $product->price,
+                $rentTransaction->rent_date,
+                $rentTransaction->return_date
+            );
 
             $rentTransaction->update(['is_completed' => 'cancelled']);
 

@@ -12,6 +12,10 @@ class C_HalDataPengajuanBantuanPemerintah extends Controller
 {
     public function setHalDataPengajuanBantuanPemerintah(Request $request, $lender_id)
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['search'] ?? '');
         $lenderId = EncryptedRouteId::resolve((string) $lender_id);
         $lender = Lender::getDataLenderbyId($lenderId);
 
@@ -19,12 +23,21 @@ class C_HalDataPengajuanBantuanPemerintah extends Controller
             ->with(['productCategory', 'lender', 'equipmentRequestLog'])
             ->where('lender_id', $lenderId)
             ->where('is_approved', 'process')
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($filter) use ($search): void {
+                    $filter->where('equipment_request_number', 'like', '%' . $search . '%')
+                        ->orWhereHas('productCategory', function ($categoryQuery) use ($search): void {
+                            $categoryQuery->where('name', 'like', '%' . $search . '%');
+                        });
+                });
+            })
             ->latest()
-            ->get();
+            ->paginate(25)
+            ->withQueryString();
 
         return view(
             'government.V_HalDataPengajuanBantuanPemerintah',
-            compact('lender', 'equipmentRequest')
+            compact('lender', 'equipmentRequest', 'search')
         );
     }
 

@@ -16,7 +16,7 @@ class C_HalDataPengajuanBantuanPemerintah extends Controller
         $lender = Lender::getDataLenderbyId($lenderId);
 
         $equipmentRequest = EquipmentRequest::query()
-            ->with(['productCategory', 'equipmentRequestLog'])
+            ->with(['productCategory', 'lender', 'equipmentRequestLog'])
             ->where('lender_id', $lenderId)
             ->where('is_approved', 'process')
             ->latest()

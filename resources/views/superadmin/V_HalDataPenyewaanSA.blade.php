@@ -100,7 +100,7 @@
             </tr>
         </thead>
         <tbody>
-            @if ($rentTransactions -> isNotEmpty())
+            @if ($rentTransactions->count() > 0)
             @foreach ($rentTransactions as $item)
             <tr data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
                 <td>{{ $rentTransactions->firstItem() + $loop->index }}</td>

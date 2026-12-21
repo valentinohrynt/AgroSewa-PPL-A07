@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Http\\Requests;
+namespace App\Http\Requests;
 
-use App\\Models\\Government;
-use Illuminate\\Foundation\\Http\\FormRequest;
-use Illuminate\\Validation\\Rule;
+use App\Models\Government;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateGovernmentProfileRequest extends FormRequest
 {
@@ -22,7 +22,7 @@ class UpdateGovernmentProfileRequest extends FormRequest
         return [
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
             'username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($userId)],
-            'phone' => ['required', 'regex:/^(\\+62|0)\\d{9,12}$/'],
+            'phone' => ['required', 'regex:/^(\+62|0)\d{9,12}$/'],
             'street' => ['required', 'string', 'max:255'],
             'village_id' => ['required', 'integer', 'exists:villages,id'],
             'oldPassword' => ['required', 'string'],

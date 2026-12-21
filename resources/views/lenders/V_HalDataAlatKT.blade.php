@@ -180,9 +180,7 @@
 @if (session('editItemErrors') && session('editItemId'))
 <script>
     $(document).ready(function() {
-        var modalId = {
-            !!(session('editItemId')) !!
-        };
+        var modalId = @json(session('editItemId'));
         $('#editModal' + modalId).modal('show');
     });
 </script>

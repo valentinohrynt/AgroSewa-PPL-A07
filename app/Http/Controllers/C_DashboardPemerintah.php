@@ -12,7 +12,11 @@ class C_DashboardPemerintah extends Controller
     public function setDashboardPemerintah() // set dashboard pemerintah
     {
         $countofApply = EquipmentRequest::query()->where('is_approved', 'process')->count();
-        $countofDoneApply = EquipmentRequestLog::query()->count();
+        $countofDoneApply = EquipmentRequestLog::query()
+            ->whereHas('equipmentRequest', function ($query) {
+                $query->whereIn('is_approved', ['accepted', 'rejected']);
+            })
+            ->count();
         $countofBorrowers = Borrower::query()->count();
         $countofLenders = Lender::query()->count();
 

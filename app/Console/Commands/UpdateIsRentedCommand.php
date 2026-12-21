@@ -1,48 +1,40 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\\Console\\Commands;
 
-use Carbon\Carbon;
-use App\Models\Product;
-use App\Models\RentLog;
-use App\Models\RentTransaction;
-use Illuminate\Console\Command;
+use App\\Models\\Product;
+use App\\Models\\RentTransaction;
+use Illuminate\\Console\\Command;
+use Illuminate\\Support\\Facades\\DB;
 
 class UpdateIsRentedCommand extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'app:update-is-rented-command';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Command description';
+    protected $description = 'Recalculate equipment rental availability from active rental dates';
 
-    /**
-     * Execute the console command.
-     */
-    public function handle()
+    public function handle(): int
     {
-        $rentTransactions = RentTransaction::whereDate('rent_date', Carbon::now()->format('Y-m-d'))
-            ->orWhereDate('return_date', Carbon::now()->format('Y-m-d'))
-            ->get();
-    
-        foreach ($rentTransactions as $rentTransaction) {
-            $rentLogsExist = RentLog::where('rent_transaction_id', $rentTransaction->id)->exists();
-    
-            if (!$rentLogsExist) {
-                $product = Product::find($rentTransaction->product_id);
-                if ($product) {
-                    $product->is_rented = 'yes';
-                    $product->save();
-                }
-            }
-        }
-    }    
+        $today = now()->toDateString();
+
+        DB::transaction(function () use ($today): void {
+            // Reset stale flags first, then mark only products with an active
+            // transaction whose inclusive rental period contains today.
+            Product::query()->update(['is_rented' => 'no']);
+
+            $activeProductIds = RentTransaction::query()
+                ->select('product_id')
+                ->where('is_completed', 'no')
+                ->where('rent_date', '<=', $today)
+                ->where('return_date', '>=', $today);
+
+            Product::query()
+                ->whereIn('id', $activeProductIds)
+                ->update(['is_rented' => 'yes']);
+        });
+
+        $this->info('Equipment availability was recalculated.');
+
+        return self::SUCCESS;
+    }
 }

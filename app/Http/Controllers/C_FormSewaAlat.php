@@ -114,7 +114,8 @@ class C_FormSewaAlat extends Controller
                 $borrower->id,
                 $product->id,
                 $rentDate,
-                $returnDate
+                $returnDate,
+                (int) $product->price
             );
 
             if (Carbon::parse($rentDate)->isToday()) {

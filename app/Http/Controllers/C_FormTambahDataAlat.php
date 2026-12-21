@@ -8,13 +8,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Validator;
 
 class C_FormTambahDataAlat extends Controller {
     public function TambahDataAlat( Request $request ) { // fungsi untuk menambah data alat
         $user = Auth::user(); // ambil data user yang sedang login
         $userId = $user -> id; // ambil id user yang sedang login
-        $lender = Lender::getDataLenderbyUserId( $userId ); // ambil data peminjam
+        $lender = Lender::getDataLenderbyUserId($userId);
+        abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
         $lenderId = $lender->id; // ambil id lender
         $productName = $request -> name; // ambil data nama
         $productDesc = $request -> product_description; // ambil data deskripsi
@@ -30,8 +30,8 @@ class C_FormTambahDataAlat extends Controller {
 
         $validator = Validator::make( $request->all(), [ // validasi data 
             'name' => 'required', // harus diisi
-            'product_description' => 'max:255', // maksimal 255 karakter
-            'price' => 'required|numeric', // harus diisi dan harus angka
+            'product_description' => 'nullable|string|max:255', // maksimal 255 karakter
+            'price' => 'required|integer|min:1|max:2147483647', // harus diisi dan harus angka
             'product_img' => 'required|image|mimes:jpeg,png,jpg|max:2048', // harus diisi dan harus gambar
         ], $messages );
 

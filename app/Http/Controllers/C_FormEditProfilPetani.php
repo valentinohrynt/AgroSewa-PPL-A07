@@ -17,7 +17,7 @@ class C_FormEditProfilPetani extends Controller
         $user = Auth::user();
         $borrower = Borrower::with('village.district')->where('user_id', $user->id)->firstOrFail();
         $districts = District::orderBy('name')->get();
-        $villages = Village::orderBy('name')->get();
+        $villages = Village::with('district')->orderBy('name')->get();
 
         return view('borrowers.V_FormEditProfilPetani', compact('borrower', 'user', 'villages', 'districts'));
     }

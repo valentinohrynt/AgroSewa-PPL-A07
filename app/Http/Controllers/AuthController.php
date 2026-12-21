@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBorrowerAccountRequest;
 use App\Models\User;
 use App\Models\Lender;
 use App\Models\Village;
@@ -94,39 +95,11 @@ class AuthController extends Controller
         return view("V_Register", compact("districts", "villages", "lenders")); //mengembalikan ke halaman register
     }
 
-    public function registerProcess(Request $request) //untuk proses register
+    public function registerProcess(StoreBorrowerAccountRequest $request)
     {
-        $messages = [ // mengatur pesan error saat validasi
-            'password.required' => 'Kata Sandi harus diisi.',
-            'phone.required' => 'Nomor telepon harus diisi.',
-            'street.required' => 'Nama Jalan harus diisi.',
-            'nik.required' => 'NIK harus diisi',
-            'lender_id.required' => 'Nama Kelompok Tani harus diisi',
-            'village_id.required' => 'Desa harus diisi',
-            'land_area.required' => 'Luas tanah harus diisi',
-            'land_area.numeric' => 'Luas tanah harus berupa angka',
-            'name.required' => 'Nama harus diisi',
-            'username.required' => 'Username harus diisi',
-            'email.required' => 'Email harus diisi',
-            'nik.unique' => 'NIK sudah terdaftar, silahkan gunakan NIK lain',
-            'username.unique' => 'Username sudah terdaftar, silahkan gunakan username lain',
-            'email.unique' => 'Email sudah terdaftar, silahkan gunakan email lain',
-        ];
+        $validated = $request->validated();
 
-        $validated = $request->validate([ // validasi atau cek inputan user
-            'username' => 'required|unique:users|max:255',
-            'password' => 'required|min:8|confirmed',
-            'name' => 'required',
-            'phone' => ['required', 'regex:/^(\\+62|0)\\d{9,12}$/'],
-            'email' => 'required|unique:users|max:255',
-            'nik' => 'required|unique:borrowers|max:255',
-            'street' => 'required',
-            'land_area' => 'required|numeric|min:0.00001|max:999.99999',
-            'lender_id' => 'required|exists:lenders,id',
-            'village_id' => 'required|exists:villages,id',
-        ], $messages);
-
-        DB::transaction(function () use ($validated) {
+        DB::transaction(function () use ($validated): void {
             $user = User::create([
                 'username' => $validated['username'],
                 'password' => $validated['password'],
@@ -143,10 +116,11 @@ class AuthController extends Controller
                 'user_id' => $user->id,
                 'lender_id' => $validated['lender_id'],
             ]);
-        });
-        Session::flash('status', 'success'); // menampilkan pesan success
-        Session::flash('message', 'Registrasi berhasil, silahkan login.'); // set pesan ketika sukses register
-        return redirect('login'); // kembali ke halaman login
+        }, 3);
+
+        return redirect('login')
+            ->with('status', 'success')
+            ->with('message', 'Registrasi berhasil, silakan login.');
     }
 
     public function forgotPassword() //untuk menampilkan halaman lupa password

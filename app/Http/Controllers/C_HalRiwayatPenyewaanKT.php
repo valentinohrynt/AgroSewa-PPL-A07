@@ -19,8 +19,8 @@ class C_HalRiwayatPenyewaanKT extends Controller
         $lenderId = $lender->id;
         $rentLogs = RentLog::getDataRentLogbyLenderId($lenderId);
 
-        $currentMonth = Carbon::now()->month;
-        $currentYear = Carbon::now()->year;
+        $monthStart = Carbon::now()->startOfMonth();
+        $nextMonth = $monthStart->copy()->addMonth();
         $income = RentLog::query()
             ->whereHas('rentTransaction', function ($query) use ($lenderId) {
                 $query->where('is_completed', 'yes')
@@ -28,8 +28,8 @@ class C_HalRiwayatPenyewaanKT extends Controller
                         $productQuery->where('lender_id', $lenderId);
                     });
             })
-            ->whereMonth('created_at', $currentMonth)
-            ->whereYear('created_at', $currentYear)
+            ->where('created_at', '>=', $monthStart)
+            ->where('created_at', '<', $nextMonth)
             ->sum('total_price');
         return view('lenders.V_HalRiwayatPenyewaanKT', compact('rentLogs', 'income'));
     }

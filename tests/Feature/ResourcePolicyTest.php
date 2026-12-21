@@ -39,6 +39,12 @@ class ResourcePolicyTest extends TestCase
             ['id' => 4, 'name' => 'lender', 'created_at' => now(), 'updated_at' => now()],
         ]);
 
+        DB::table('product_categories')->insert([
+            'name' => 'Policy Category',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
         $districtId = DB::table('districts')->insertGetId([
             'name' => 'Policy District',
             'created_at' => now(),

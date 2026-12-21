@@ -98,7 +98,7 @@ class EquipmentRequestServiceTest extends TestCase
             "%PDF-1.4\\nFirst proposal"
         );
 
-        $service->create($this->lender, $firstProposal, 1);
+        $service->create($this->lender, $firstProposal, $this->categoryId);
 
         $secondProposal = UploadedFile::fake()->createWithContent(
             'second-proposal.pdf',
@@ -106,7 +106,7 @@ class EquipmentRequestServiceTest extends TestCase
         );
 
         try {
-            $service->create($this->lender, $secondProposal, 1);
+            $service->create($this->lender, $secondProposal, $this->categoryId);
             self::fail('A second pending proposal must be rejected.');
         } catch (HttpException $exception) {
             self::assertSame(409, $exception->getStatusCode());

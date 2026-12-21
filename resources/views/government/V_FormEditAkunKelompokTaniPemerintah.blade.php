@@ -81,7 +81,7 @@
 @php
 $encryptedLenderId = encrypt($lender->id)
 @endphp
-<form id="formEditProfil" action="{{route('SimpanEditAkunKelompokTani()',['lender_id' => $encryptedLenderId])}}">
+<form id="formEditProfil" action="{{route('SimpanEditAkunKelompokTani()',['lender_id' => $encryptedLenderId])}}" method="POST">
     @csrf
     <div class="box-info">
         <li style="display: flex; flex-direction: column; align-items: start;">
@@ -114,12 +114,12 @@ $encryptedLenderId = encrypt($lender->id)
                     @php
                     $selectedVillageId = old('village_id', $lender->village_id);
                     @endphp
-                    <select name="village_id" id="village" style="cursor: not-allowed;" disabled>
+                    <select name="village_id" id="village" required>
                         @foreach ($villages as $village)
                         <option value="{{ $village->id }}" data-district="{{ $village->district_id }}" @if($selectedVillageId==$village->id) selected @endif>{{ $village->name }}</option>
                         @endforeach
                     </select>
-                    <input type="text" name="street" value="{{ old('address', $lender->street) }}">
+                    <input type="text" name="street" value="{{ old('street', $lender->street) }}">
                 </div>
             </span>
         </li>
@@ -158,6 +158,30 @@ $encryptedLenderId = encrypt($lender->id)
 @section('script')
 <script>
     $(document).ready(function() {
+        const districtSelect = document.getElementById('district');
+        const villageSelect = document.getElementById('village');
+
+        function filterVillages() {
+            const selectedDistrict = districtSelect.value;
+            const availableOptions = Array.from(villageSelect.options).filter(option =>
+                option.value !== '' && option.dataset.district === selectedDistrict
+            );
+
+            availableOptions.forEach(option => { option.hidden = false; });
+            Array.from(villageSelect.options).forEach(option => {
+                if (option.value !== '') {
+                    option.hidden = option.dataset.district !== selectedDistrict;
+                }
+            });
+
+            if (!availableOptions.some(option => option.value === villageSelect.value)) {
+                villageSelect.value = availableOptions[0]?.value ?? '';
+            }
+        }
+
+        districtSelect.addEventListener('change', filterVillages);
+        filterVillages();
+
         function checkEquipmentRequest() {
             $.ajax({
                 url: '{{ route('checkEquipmentRequest()') }}'

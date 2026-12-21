@@ -28,6 +28,7 @@ class ResourcePolicyTest extends TestCase
     private Borrower $borrower;
     private Product $product;
     private RentTransaction $transaction;
+    private int $categoryId;
 
     protected function setUp(): void
     {
@@ -39,7 +40,7 @@ class ResourcePolicyTest extends TestCase
             ['id' => 4, 'name' => 'lender', 'created_at' => now(), 'updated_at' => now()],
         ]);
 
-        DB::table('product_categories')->insert([
+        $this->categoryId = DB::table('product_categories')->insertGetId([
             'name' => 'Policy Category',
             'created_at' => now(),
             'updated_at' => now(),
@@ -140,7 +141,7 @@ class ResourcePolicyTest extends TestCase
     {
         $request = EquipmentRequest::create([
             'lender_id' => $this->lender->id,
-            'product_category_id' => 1,
+            'product_category_id' => $this->categoryId,
             'is_approved' => 'process',
         ]);
 

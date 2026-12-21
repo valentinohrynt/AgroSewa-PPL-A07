@@ -14,7 +14,9 @@ class C_HalRiwayatPenyewaanPetani extends Controller
         $user = Auth::user();
         $userId = $user->id;
         $borrower = Borrower::getDataBorrowerbyUserId($userId);
-        $borrowerId = $borrower -> id;
+        abort_unless($borrower, 403, 'Profil petani tidak ditemukan.');
+
+        $borrowerId = $borrower->id;
         $rentLogs = RentLog::getDataRentLogbyBorrowerId($borrowerId);
     
         return view('borrowers.V_HalRiwayatPenyewaanPetani', ['rentLogs' => $rentLogs]);

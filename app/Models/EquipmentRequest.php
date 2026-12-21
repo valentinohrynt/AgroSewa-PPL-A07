@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\EquipmentRequestLog;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class EquipmentRequest extends Model
 {

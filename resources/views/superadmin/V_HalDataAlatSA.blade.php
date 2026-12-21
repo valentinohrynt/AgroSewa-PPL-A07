@@ -157,40 +157,4 @@
 </div>
 @endsection
 
-@section('script')
 
-<script>
-    $(document).ready(function() {
-        function filterRows(searchText) {
-            $('.table tbody tr').each(function() {
-                var productCode = $(this).find('td:eq(1)').text().toLowerCase();
-                var productName = $(this).find('td:eq(2)').text().toLowerCase();
-                if (searchText === '' || productCode.includes(searchText) || productName.includes(
-                        searchText)) {
-                    $(this).show();
-                } else {
-                    $(this).hide();
-                }
-            });
-        }
-        $('#searchBtn').on('click', function() {
-            var searchText = $('#searchInput').val().toLowerCase();
-            filterRows(searchText);
-        });
-        $('#searchInput').on('keydown', function(event) {
-            if (event.key === "Enter") {
-                var searchText = $(this).val().toLowerCase();
-                filterRows(searchText);
-            }
-        });
-        $('#searchInput').on('input', function() {
-            var searchText = $(this).val().toLowerCase();
-            if (searchText === '') {
-                $('.table tbody tr').show();
-            }
-        });
-    });
-
-</script>
-
-@endsection

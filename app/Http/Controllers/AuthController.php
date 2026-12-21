@@ -117,13 +117,13 @@ class AuthController extends Controller
             'username' => 'required|unique:users|max:255',
             'password' => 'required|min:8|confirmed',
             'name' => 'required',
-            'phone' => 'required|numeric',
+            'phone' => ['required', 'regex:/^(\\+62|0)\\d{9,12}$/'],
             'email' => 'required|unique:users|max:255',
             'nik' => 'required|unique:borrowers|max:255',
             'street' => 'required',
-            'land_area' => 'required|numeric',
-            'lender_id' => 'required',
-            'village_id' => 'required',
+            'land_area' => 'required|numeric|min:0.00001|max:999.99999',
+            'lender_id' => 'required|exists:lenders,id',
+            'village_id' => 'required|exists:villages,id',
         ], $messages);
 
         DB::transaction(function () use ($validated) {

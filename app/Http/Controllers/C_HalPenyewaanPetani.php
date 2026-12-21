@@ -23,14 +23,14 @@ class C_HalPenyewaanPetani extends Controller
         $products = Product::query()
             ->where('lender_id', $borrower->lender_id)
             ->orderBy('name')
-            ->paginate(12)
+            ->paginate(12, ['*'], 'product_page')
             ->withQueryString();
         $rentTransactions = RentTransaction::query()
             ->with('product')
             ->where('borrower_id', $borrower->id)
             ->where('is_completed', 'no')
             ->orderByDesc('created_at')
-            ->paginate(10)
+            ->paginate(10, ['*'], 'rent_page')
             ->withQueryString();
 
         Session::put('borrower_id', $borrower->id);

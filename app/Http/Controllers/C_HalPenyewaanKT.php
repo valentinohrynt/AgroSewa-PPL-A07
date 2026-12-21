@@ -32,18 +32,10 @@ class C_HalPenyewaanKT extends Controller
 
     public function SelesaiPenyewaan(Request $request, $id)
     {
-        $request->validate(['total_price' => ['required', 'string']]);
-
-        try {
-            $totalPrice = Crypt::decrypt($request->input('total_price'));
-        } catch (DecryptException $exception) {
-            return back()->with('error', 'Terjadi kesalahan, silakan coba kembali.');
-        }
-
         $lender = Lender::getDataLenderbyUserId(Auth::id());
         abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
-        DB::transaction(function () use ($id, $lender, $totalPrice) {
+        DB::transaction(function () use ($id, $lender) {
             $rentTransaction = RentTransaction::query()
                 ->with('borrower')
                 ->whereKey($id)
@@ -56,12 +48,23 @@ class C_HalPenyewaanKT extends Controller
                 ->findOrFail($rentTransaction->product_id);
 
             abort_unless($rentTransaction->is_completed === 'no', 409, 'Transaksi ini sudah tidak aktif.');
+            $totalPrice = RentalPricing::calculateTotal(
+                (int) $product->price,
+                $rentTransaction->rent_date,
+                $rentTransaction->return_date
+            );
             abort_unless($rentTransaction->borrower, 409, 'Data penyewa tidak ditemukan.');
 
             $rentTransaction->update(['is_completed' => 'yes']);
 
             $product->utilization = (float) $product->utilization + (float) $rentTransaction->borrower->land_area;
-            $product->is_rented = 'no';
+            $isCurrentlyRented = RentTransaction::query()
+                ->where('product_id', $product->id)
+                ->where('is_completed', 'no')
+                ->where('rent_date', '<=', now()->toDateString())
+                ->where('return_date', '>=', now()->toDateString())
+                ->exists();
+            $product->is_rented = $isCurrentlyRented ? 'yes' : 'no';
             $product->save();
 
             RentLog::firstOrCreate(
@@ -101,6 +104,11 @@ class C_HalPenyewaanKT extends Controller
                 ->findOrFail($rentTransaction->product_id);
 
             abort_unless($rentTransaction->is_completed === 'no', 409, 'Transaksi ini sudah tidak aktif.');
+            $totalPrice = RentalPricing::calculateTotal(
+                (int) $product->price,
+                $rentTransaction->rent_date,
+                $rentTransaction->return_date
+            );
 
             $rentTransaction->update(['is_completed' => 'cancelled']);
 

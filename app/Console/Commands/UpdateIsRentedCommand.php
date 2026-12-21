@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Console\\Commands;
+namespace App\Console\Commands;
 
-use App\\Models\\Product;
-use App\\Models\\RentTransaction;
-use Illuminate\\Console\\Command;
-use Illuminate\\Support\\Facades\\DB;
+use App\Models\Product;
+use App\Models\RentTransaction;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 class UpdateIsRentedCommand extends Command
 {

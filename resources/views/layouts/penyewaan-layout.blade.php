@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="utf-8">
@@ -18,6 +18,7 @@
     <!-- local vendor css -->
     <link href="{{asset('/assets/vendor/aos/aos.css')}}" rel="stylesheet">
     <link href="{{asset('/assets/css/style.css')}}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('/assets/css/optimization.css') }}">
 </head>
 
 <body>

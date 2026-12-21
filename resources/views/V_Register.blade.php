@@ -225,7 +225,7 @@
                 });
 
                 if (!available.some(option => option.value === lender.value)) {
-                    lender.value = available[0]?.value ?? '';
+                    lender.value = '';
                 }
 
                 lender.disabled = available.length === 0;
@@ -248,7 +248,7 @@
                 });
 
                 if (!available.some(option => option.value === village.value)) {
-                    village.value = available[0]?.value ?? '';
+                    village.value = '';
                 }
 
                 village.disabled = available.length === 0;

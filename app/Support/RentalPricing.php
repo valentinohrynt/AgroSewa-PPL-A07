@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Support;
+namespace App\Support;
 
-use Carbon\\CarbonImmutable;
+use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 
 final class RentalPricing

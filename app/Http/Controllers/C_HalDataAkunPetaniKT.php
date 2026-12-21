@@ -15,11 +15,7 @@ class C_HalDataAkunPetaniKT extends Controller
         $lender = Lender::getDataLenderbyUserId(Auth::id());
         abort_unless($lender, 403, 'Profil kelompok tani tidak ditemukan.');
 
-        try {
-            $borrowerId = Crypt::decrypt($borrower_id);
-        } catch (DecryptException $exception) {
-            abort(404);
-        }
+        $borrowerId = EncryptedRouteId::resolve((string) $borrower_id);
 
         $borrower = Borrower::query()
             ->with('user')

@@ -2,93 +2,57 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
+use App\Models\Borrower;
 use App\Models\Lender;
 use App\Models\Product;
 use App\Models\RentLog;
-use App\Models\Borrower;
-use Illuminate\Http\Request;
 use App\Models\RentTransaction;
-use App\Support\RentalPricing;
-use App\Http\Controllers\Controller;
+use App\Services\RentalService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\DB;
 
 class C_HalPenyewaanPetani extends Controller
 {
     public function setHalPenyewaanPetani()
     {
-        $user = Auth::user();
-        $userId = $user->id;
-        $borrower = Borrower::getDataBorrowerbyUserId($userId);
+        $borrower = Borrower::getDataBorrowerbyUserId(Auth::id());
         abort_unless($borrower, 403, 'Profil petani tidak ditemukan.');
 
-        $borrowerId = $borrower->id;
-        $borrowerLenderId = $borrower->lender_id;
+        $lender = Lender::with('village.district')->findOrFail($borrower->lender_id);
+        $products = Product::getDataProductsbyLenderId($borrower->lender_id);
+        $rentTransactions = RentTransaction::getDataRentTransactionbyBorrowerId($borrower->id);
 
-        $lender = Lender::with('village.district')->findOrFail($borrowerLenderId);
-        $products = Product::getDataProductsbyLenderId($borrowerLenderId);
-        $rentTransactions = RentTransaction::getDataRentTransactionbyBorrowerId($borrowerId);
+        Session::put('borrower_id', $borrower->id);
 
-        Session::put('borrower_id', $borrowerId);
-        return view('borrowers.V_HalPenyewaanPetani',compact('lender', 'products', 'rentTransactions') );
+        return view(
+            'borrowers.V_HalPenyewaanPetani',
+            compact('lender', 'products', 'rentTransactions')
+        );
     }
 
-    public function BatalPenyewaanPetani(Request $request, $id)
-    {
+    public function BatalPenyewaanPetani(
+        Request $request,
+        $id,
+        RentalService $rentalService
+    ) {
         $borrower = Borrower::getDataBorrowerbyUserId(Auth::id());
-
         abort_unless($borrower, 403, 'Profil petani tidak ditemukan.');
 
-        DB::transaction(function () use ($id, $borrower) {
-            $rentTransaction = RentTransaction::query()
-                ->where('borrower_id', $borrower->id)
-                ->whereKey($id)
-                ->lockForUpdate()
-                ->firstOrFail();
+        $transaction = RentTransaction::query()->findOrFail($id);
+        $this->authorize('cancelByBorrower', $transaction);
 
-            abort_unless($rentTransaction->is_completed === 'no', 409, 'Transaksi ini sudah tidak aktif.');
+        $rentalService->cancelByBorrower($borrower, (int) $id);
 
-            $rentDate = Carbon::parse($rentTransaction->rent_date);
-            if (now()->greaterThanOrEqualTo($rentDate->copy()->startOfDay()->subDay())) {
-                abort(422, 'Pembatalan hanya dapat dilakukan paling lambat satu hari sebelum tanggal mulai penyewaan.');
-            }
-
-            $product = Product::query()->where('lender_id', $borrower->lender_id)->lockForUpdate()->findOrFail($rentTransaction->product_id);
-            $totalPrice = RentalPricing::calculateTotal(
-                (int) $rentTransaction->daily_price,
-                $rentTransaction->rent_date,
-                $rentTransaction->return_date
-            );
-
-            $rentTransaction->update(['is_completed' => 'cancelled']);
-
-            $isCurrentlyRented = RentTransaction::query()
-                ->where('product_id', $product->id)
-                ->where('is_completed', 'no')
-                ->where('rent_date', '<=', now()->toDateString())
-                ->where('return_date', '>=', now()->toDateString())
-                ->exists();
-
-            $product->is_rented = $isCurrentlyRented ? 'yes' : 'no';
-            $product->save();
-
-            RentLog::firstOrCreate(
-                ['rent_transaction_id' => $rentTransaction->id],
-                [
-                    'total_price' => $totalPrice,
-                    'actual_return_date' => now(),
-                ]
-            );
-        }, 3);
-
-        return back()->with('success', 'Penyewaan berhasil dibatalkan!');
+        return back()->with('success', 'Penyewaan berhasil dibatalkan.');
     }
 
     public function SewaAlat(Request $request)
     {
-        $encryptedProductId = $request-> product_id;
-        return redirect()->route('FormSewaAlat',['product_id'=>$encryptedProductId]);
+        $encryptedProductId = $request->input('product_id');
+
+        return redirect()->route('FormSewaAlat', [
+            'product_id' => $encryptedProductId,
+        ]);
     }
 }

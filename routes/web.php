@@ -53,9 +53,7 @@ use App\Http\Controllers\C_HalDataPengajuanBantuanPemerintah;
 use App\Http\Controllers\C_HalRiwayatPengajuanBantuanPemerintah;
 use App\Http\Controllers\C_CheckEquipmentRequest;
 
-Route::get('/', function () {
-    return redirect()->route('login');
-})->middleware('auth');
+Route::redirect('/', '/login')->name('home');
 
 Route::middleware('only_guest')->group(function () {
     Route::get('login', [AuthController::class, 'login'])->name('login');

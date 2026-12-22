@@ -6,7 +6,11 @@ This repository is prepared for a **non-commercial demo or academic deployment**
 
 ## Current build-system workaround
 
-The root `Anybuild` file uses the supported `mise:github:adwinying/php` backend for build-time PHP. The auto-detected PHP provider in the deployment log still generated the removed `ubi:adwinying/php` backend. The custom file avoids that mapping while keeping PHP 8.4.29 and the Wasmer PHPix runtime.
+The root `Anybuild` file uses Debian Trixie's native PHP 8.4 CLI packages for build-time PHP. The previous `mise:github:adwinying/php` source currently publishes only a Windows asset for PHP 8.4.29, which cannot run in Wasmer's `linux-x64` build container.
+
+The build explicitly installs PHP 8.4 CLI and the Laravel/Composer extensions from Debian, then checks that the CLI is PHP 8.4.x before Composer runs. Composer platform checks remain enforced; the build does not use `--ignore-platform-reqs`.
+
+The Laravel provider still configures PHPix with PHP 8.4.29 for the deployed runtime. The Vite build remains part of the build pipeline, and the project explicitly allows the pinned `esbuild@0.21.5` install script required by Vite.
 
 The file uses the standard Laravel provider for runtime serving and overrides the post-deployment migration to include `--force`.
 
@@ -22,7 +26,7 @@ The root `app.yaml` provisions the following resources on the first Wasmer deplo
 
 The `owner` field is currently set to `valentinohrynt`. Confirm that this is the namespace shown in your Wasmer account before deploying.
 
-Composer platform checks are enforced (the build no longer ignores missing PHP or extension requirements). The project also explicitly allows the pinned `esbuild@0.21.5` install script needed by Vite. The build must complete both Composer and Vite steps. Check that `public/build/manifest.json` is present in the build artifact.
+Check that both Composer and Vite build steps complete successfully. The final build artifact must contain `public/build/manifest.json`.
 
 ## Required Wasmer secrets
 

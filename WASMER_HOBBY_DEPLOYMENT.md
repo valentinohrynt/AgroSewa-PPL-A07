@@ -10,7 +10,7 @@ The root `Anybuild` file uses Debian Trixie's native PHP 8.4 CLI packages for bu
 
 The build explicitly installs PHP 8.4 CLI and the Laravel/Composer extensions from Debian, then checks that the CLI is PHP 8.4.x before Composer runs. Composer platform checks remain enforced; the build does not use `--ignore-platform-reqs`.
 
-The Laravel provider is configured with `phpix = True`, and the custom build explicitly adds `phpix` 8.4.29 to `serve_deps`. This is required because the Debian PHP CLI is build-only; Wasmer needs PHPix as the deployed runtime engine. The standard Laravel start command is overridden to `phpix -S 0.0.0.0:$PORT -t public`, which invokes the Wasmer PHPix runtime rather than a build-container PHP binary. PHPix worker threads are set to 4. The Vite build remains part of the build pipeline, and the project explicitly allows the pinned `esbuild@0.21.5` install script required by Vite.
+The Laravel provider is configured with `phpix = True`, and the custom build explicitly adds the PHPix `8.4` runtime line to `serve_deps`; Debian installs PHP CLI patch `8.4.29` for build-time Composer and Artisan tasks. This is required because the Debian PHP CLI is build-only; Wasmer needs PHPix as the deployed runtime engine. The standard Laravel start command is overridden to `phpix -S 0.0.0.0:$PORT -t public`, which invokes the Wasmer PHPix runtime rather than a build-container PHP binary. PHPix worker threads are set to 4. The Vite build remains part of the build pipeline, and the project explicitly allows the pinned `esbuild@0.21.5` install script required by Vite.
 
 The file uses the standard Laravel provider for runtime serving and overrides the post-deployment migration to include `--force`.
 

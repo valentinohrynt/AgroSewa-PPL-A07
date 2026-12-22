@@ -18,6 +18,7 @@ config = laravel_config(
     composer_enable = True,
     composer_build_script = "post-update-cmd",
     php_version = "8.4.29",
+    phpix = True,
     php_public_dir = "public",
 )
 
@@ -52,7 +53,8 @@ steps = [
 
 app_build = build(
     steps = steps,
-    serve_deps = [],
+    # Build PHP comes from Debian; Wasmer needs PHPix as the runtime PHP engine.
+    serve_deps = [dep("phpix", config.php_version)],
     mounts = [app, assets],
     env = {"PHP_INI_SCAN_DIR": assets.serve_path},
     app = app,

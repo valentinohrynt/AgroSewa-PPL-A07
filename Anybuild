@@ -17,7 +17,8 @@ config = laravel_config(
     php_framework = "laravel",
     composer_enable = True,
     composer_build_script = "post-update-cmd",
-    php_version = "8.4.29",
+    # Anybuild maps PHPix runtime versions by minor line; Debian supplies the 8.4.29 build CLI.
+    php_version = "8.4",
     phpix = True,
     phpix_worker_threads = 4,
     php_public_dir = "public",

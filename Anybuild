@@ -29,12 +29,7 @@ steps = [
     use(dep("composer"), *node_tc.build_deps),
     workdir(app.path),
     run(
-        "apt-get update && apt-get install -y --no-install-recommends "
-        "php8.4-cli php8.4-bcmath php8.4-curl php8.4-gd php8.4-intl "
-        "php8.4-mbstring php8.4-mysql php8.4-xml php8.4-zip "
-        "&& php --version "
-        "&& php -r 'if (PHP_VERSION_ID < 80401 || PHP_VERSION_ID >= 80500) { "
-        "fwrite(STDERR, \"PHP 8.4.x is required for the build.\\n\"); exit(1); }'",
+        "apt-get update && apt-get install -y --no-install-recommends php8.4-cli php8.4-bcmath php8.4-curl php8.4-gd php8.4-intl php8.4-mbstring php8.4-mysql php8.4-xml php8.4-zip && ln -sf /usr/bin/php8.4 /usr/local/bin/php && php --version && php -r 'if (PHP_VERSION_ID < 80401 || PHP_VERSION_ID >= 80500) { fwrite(STDERR, \"PHP 8.4.x is required for the build.\\n\"); exit(1); }'",
         group = "install",
     ),
 ] + php_ini_steps(config, assets) + [
